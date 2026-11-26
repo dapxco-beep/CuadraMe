@@ -9,6 +9,7 @@ import { useDialogos } from '../lib/DialogosContext'
 import { activarPush, estadoPermiso, pushSoportado } from '../lib/push'
 import { haceCuanto, resumenSync, sincronizarTodo } from '../lib/sincronizarGmail'
 import { mensajeAmable } from '../lib/mensajes'
+import { esIphoneSinInstalar } from '../lib/primerUso'
 import { ATAJO_NOTIFICACIONES_URL, ATAJO_REGISTRAR_URL } from '../lib/atajosEnlaces'
 import TarjetaGestoRegistro from '../components/TarjetaGestoRegistro'
 
@@ -52,13 +53,6 @@ const Boton = ({ className = '', ...p }) => (
     className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-sm font-semibold disabled:opacity-60 ${className}`}
   />
 )
-
-function esIphoneSinInstalar() {
-  if (typeof navigator === 'undefined') return false
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
-  const instalada = navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)')?.matches
-  return ios && !instalada
-}
 
 function TarjetaGmail({ g, ir, recargar }) {
   const [progreso, setProgreso] = useState(null)

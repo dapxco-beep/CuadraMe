@@ -125,3 +125,23 @@ describe('Carriles de chips con scroll horizontal', () => {
     carriles.forEach((l) => expect(l).toMatch(/borde-fade-der/))
   })
 })
+
+// Notificaciones: la regla «iPhone sin instalar» es una sola (Perfil y Conexiones la comparten) y el interruptor dice lo que activa.
+import { esIphoneSinInstalar } from '../lib/primerUso'
+describe('Notificaciones en iPhone', () => {
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Version/17.4 Mobile/15E148 Safari/604.1'
+  const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36'
+  const conAgente = (ua, standalone = false) => {
+    vi.stubGlobal('navigator', { userAgent: ua, standalone })
+    window.matchMedia = () => ({ matches: standalone, addEventListener() {}, removeEventListener() {} })
+  }
+  it('iPhone en el navegador: hay que instalar primero', () => { conAgente(iphone, false); expect(esIphoneSinInstalar()).toBe(true) })
+  it('iPhone con la app ya en la pantalla de inicio: ya puede activarlas', () => { conAgente(iphone, true); expect(esIphoneSinInstalar()).toBe(false) })
+  it('Android: no aplica', () => { conAgente(android, false); expect(esIphoneSinInstalar()).toBe(false) })
+  it('el interruptor de Perfil nombra lo que realmente activa y no solo «presupuesto»', () => {
+    const fuente = readFileSync(join(process.cwd(), 'src', 'screens/Perfil.jsx'), 'latin1')
+    expect(fuente).toContain('Notificaciones en este celular')
+    expect(fuente).not.toContain('Alertas de presupuesto')
+    expect(fuente).toContain('data-testid="ayuda-push"')
+  })
+})

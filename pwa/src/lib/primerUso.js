@@ -164,3 +164,9 @@ export function guardarEstado(uid = 'anon', estado) {
     /* sin almacenamiento: no se recuerda */
   }
 }
+
+// iPhone/iPad con el navegador (no con la app añadida a la pantalla de inicio): ahí no hay notificaciones hasta instalarla
+export function esIphoneSinInstalar() {
+  if (typeof navigator === 'undefined') return false
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) && !estaInstalada()
+}

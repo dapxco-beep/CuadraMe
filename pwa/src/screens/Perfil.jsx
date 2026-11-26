@@ -11,6 +11,7 @@ import LineaVersion from '../components/LineaVersion'
 import SeccionSeguridad from '../components/SeccionSeguridad'
 import SeccionPrivacidad from '../components/SeccionPrivacidad'
 import AsistentePrimerUso from '../components/AsistentePrimerUso'
+import { esIphoneSinInstalar } from '../lib/primerUso'
 import RecorridoEntrada from '../components/RecorridoEntrada'
 import ClaveAtajo from '../components/ClaveAtajo'
 import PuntoDePartida from '../components/PuntoDePartida'
@@ -37,6 +38,14 @@ export default function Perfil() {
   const [mostrarCuadri, cambiarCuadri] = useMostrarCuadri()
   const [permisoPush, setPermisoPush] = useState('default')
   const [cargandoPush, setCargandoPush] = useState(false)
+  // Por qué no se pueden activar y qué hacer (antes el interruptor solo fallaba con un aviso suelto)
+  const ayudaPush = esIphoneSinInstalar()
+    ? 'En iPhone primero añade CuadraMe a tu pantalla de inicio (botón «Instalar» en Inicio o en Ayuda), ábrela desde ese ícono y vuelve aquí.'
+    : permisoPush === 'denied'
+      ? 'Bloqueaste las notificaciones. Actívalas en los ajustes del navegador o del teléfono y vuelve a intentarlo.'
+      : permisoPush === 'unsupported'
+        ? 'Este navegador no admite notificaciones. Prueba con Chrome en Android o con la app instalada en iPhone.'
+        : ''
   const [recordatorio, setRecordatorio] = useState(false)
   const [resumenCorreo, setResumenCorreo] = useState({ activo: false, email: '', cargando: false })
   const [confianza, setConfianza] = useState(0.75)
@@ -464,9 +473,9 @@ export default function Perfil() {
           </div>
           <div className="rounded-2xl bg-paper-raised border border-line p-4 flex items-center gap-3">
             <div className="flex-1">
-              <p className="text-sm font-medium">Alertas de presupuesto</p>
+              <p className="text-sm font-medium">Notificaciones en este celular</p>
               <p className="text-xs text-ink-soft mt-0.5">
-                Te avisamos cuando te acerques al límite de una categoría
+                Te avisamos cuando te acerques al límite de un presupuesto, cuando venza un pago fijo, de tus metas y con tu resumen de la semana
               </p>
             </div>
             <button
@@ -474,7 +483,7 @@ export default function Perfil() {
               disabled={cargandoPush}
               role="switch"
               aria-checked={permisoPush === 'granted'}
-              aria-label="Alertas de presupuesto"
+              aria-label="Notificaciones en este celular"
               className={`shrink-0 w-12 h-7 rounded-full transition-colors relative ${
                 permisoPush === 'granted' ? 'bg-accent' : 'bg-ink-soft/60 ring-1 ring-ink-soft'
               } disabled:opacity-60`}
@@ -487,12 +496,16 @@ export default function Perfil() {
             </button>
           </div>
 
+          {permisoPush !== 'granted' && ayudaPush && (
+            <p className="text-xs mt-2 px-1 text-ink-soft" role="note" data-testid="ayuda-push">{ayudaPush}</p>
+          )}
+
           <div className="rounded-2xl bg-paper-raised border border-line p-4 flex items-center gap-3 mt-3">
             <div className="flex-1">
               <p className="text-sm font-medium">Recordatorio diario</p>
               <p className="text-xs text-ink-soft mt-0.5">
                 A las 8 p. m. te avisamos solo si hoy no registraste nada
-                {permisoPush !== 'granted' ? ' (activa primero las alertas de arriba)' : ''}
+                {permisoPush !== 'granted' ? ' (activa primero las notificaciones de arriba)' : ''}
               </p>
             </div>
             <button
