@@ -82,7 +82,7 @@ export const ATAJOS = [
     icono: Hand,
     opcion: 'Mi banco no avisa al enviar (Nu…)',
     paraQuien: 'Tu banco NO avisa al enviar plata (Nu…)',
-    queHace: 'Con un gesto lee el comprobante que tienes en pantalla y lo registra. La foto no sale de tu iPhone: solo viaja el texto.',
+    queHace: 'Con un gesto lee el comprobante que tienes en pantalla y lo registra. La foto no sale de tu iPhone: solo viaja el texto. Es el mismo atajo de «Mi banco me avisa»: si ya lo instalaste allí, no lo instales otra vez y pasa directo a elegir tu gesto.',
     url: ATAJO_REGISTRAR_URL,
     nota: 'Casi nunca pregunta nada: reconoce solo el banco, el valor y a quién le enviaste. Si no sabe de qué banco es, lo guarda en la cuenta que más usas y te lo dice. Cuando lo mueves de cuenta o lo confirmas, aprende: la próxima vez reconoce esa pantalla solo.',
     fases: [
