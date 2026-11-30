@@ -678,3 +678,18 @@ def test_comprobante_viejo_conserva_la_fecha_que_trae_impresa_aunque_sea_de_hace
     assert _pantallazo(h, texto)["registrado"]
     mov = _movimiento_mas_reciente()
     assert mov["fecha"].startswith(d.strftime("%Y-%m-%d")), mov["fecha"]
+
+
+def test_nombre_identico_gana_aunque_otra_cuenta_lo_contenga_y_se_haya_usado_mas_reciente():
+    # «Nu Colombia» (ahorros) está contenido en «Nu Colombia Crédito»: un envío decidido como de ahorros NO puede caer en la tarjeta
+    h = _cuentas_nu_nequi("rn-nombre-exacto")
+    assert client.post("/cuentas", json={"nombre": "Nu Colombia Crédito", "tipo": "credito", "saldo": 0}).status_code == 200
+    compra = ("Tienda Ejemplo $120.500,00 12:26, Viernes, 13 de Noviembre de 2026 Comprobante Reportar problema "
+              "Establecimiento Tienda Ejemplo Categoría Transporte Tarjeta física ···· 1234 Cuotas 1 cuota de $120.500,00")
+    assert _pantallazo(h, compra)["registrado"]  # deja la tarjeta como la cuenta de uso más reciente
+    cuentas = {c["id"]: c["nombre"] for c in client.get("/cuentas").json()}
+    assert cuentas[_movimiento_mas_reciente()["cuenta_id"]] == "Nu Colombia Crédito"
+    r = _pantallazo(h, "11:03 Nu Comprobante Transferencia exitosa $ 45.000 Para LAURA GOMEZ Banco Nequi Compartir")
+    assert r["registrado"]
+    envio = next(m for m in client.get("/movimientos").json() if m["monto"] == 45000)
+    assert cuentas[envio["cuenta_id"]] == "Nu Colombia"
