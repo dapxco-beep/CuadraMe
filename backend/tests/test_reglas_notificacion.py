@@ -693,3 +693,20 @@ def test_nombre_identico_gana_aunque_otra_cuenta_lo_contenga_y_se_haya_usado_mas
     assert r["registrado"]
     envio = next(m for m in client.get("/movimientos").json() if m["monto"] == 45000)
     assert cuentas[envio["cuenta_id"]] == "Nu Colombia"
+
+
+def test_el_aviso_del_atajo_dice_el_dia_cuando_el_movimiento_no_es_de_hoy():
+    from datetime import datetime, timedelta
+    h = _cuentas_nu_nequi("rn-aviso-dia")
+    d = (datetime.now() - timedelta(days=20)).replace(hour=12, minute=26, second=0, microsecond=0)
+    mes = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][d.month - 1]
+    corto = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.month - 1]
+    texto = (f"Tienda Ejemplo $120.500,00 12:26, Viernes, {d.day} de {mes.capitalize()} de {d.year} Comprobante Reportar problema "
+             "Establecimiento Tienda Ejemplo Categoría Transporte Tarjeta física ···· 1234 Cuotas 1 cuota de $120.500,00")
+    nuevo = _pantallazo(h, texto)
+    assert f"· {d.day} {corto}" in nuevo["mensaje"], nuevo["mensaje"]
+    otra_vez = client.post("/movimientos/rapido-notificacion", headers=h,
+                           json={"paquete": "auto", "titulo": "", "texto": texto + " ", "version": 7}).json()
+    assert otra_vez["duplicado"] and otra_vez["mensaje"].startswith("Ya lo tenías") and f"· {d.day} {corto}" in otra_vez["mensaje"], otra_vez
+    hoy = _pantallazo(h, "11:03 Nu Comprobante Transferencia exitosa $ 45.000 Para LAURA GOMEZ Banco Nequi Compartir")
+    assert " · " not in hoy["mensaje"].split("(")[0], hoy["mensaje"]  # de hoy: no se agrega el día

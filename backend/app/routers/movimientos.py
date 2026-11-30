@@ -1247,6 +1247,20 @@ def crear_movimiento_desde_notificacion(
     return resultado
 
 
+_MESES_CORTOS = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+
+
+def _dia_si_no_es_hoy(fecha) -> str:
+    """« · 20 nov» cuando el movimiento NO es de hoy: así la persona ve que el servidor leyó la fecha del comprobante (o que
+    «ya lo tenías» es de otro día) y no cree que el atajo no hizo nada."""
+    try:
+        if fecha is None or fecha.date() == ahora_co().date():
+            return ""
+        return f" · {fecha.day} {_MESES_CORTOS[fecha.month - 1]}"
+    except (AttributeError, IndexError):
+        return ""
+
+
 def _mensaje_corto(out) -> str:
     """El texto que muestra la notificación del atajo. iOS CORTA los mensajes largos (el banner enseña ~2 líneas), así que va lo
     esencial: qué se registró, en qué cuenta y que hay que confirmarlo. Las notas de ayuda largas se quitaron a propósito."""
@@ -1254,9 +1268,10 @@ def _mensaje_corto(out) -> str:
     descripcion = (out.descripcion or "").strip()
     if len(descripcion) > 38:
         descripcion = descripcion[:37].rstrip() + "…"
+    dia = _dia_si_no_es_hoy(out.fecha)
     if out.duplicado:
-        return f"Ya lo tenías: {signo.lower()} de {formato_cop(out.monto)} en {descripcion}."
-    return f"{signo} de {formato_cop(out.monto)} en {descripcion} ({out.cuenta_nombre}). Confírmalo en CuadraMe."
+        return f"Ya lo tenías: {signo.lower()} de {formato_cop(out.monto)} en {descripcion}{dia}."
+    return f"{signo} de {formato_cop(out.monto)} en {descripcion}{dia} ({out.cuenta_nombre}). Confírmalo en CuadraMe."
 
 
 def _pasar_a_otra_cuenta(data: NotificacionAndroid, db: Session, usuario: UsuarioActual) -> dict:
