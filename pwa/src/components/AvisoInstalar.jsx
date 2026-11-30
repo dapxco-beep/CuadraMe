@@ -8,6 +8,12 @@ import { detectarDispositivo, estaInstalada } from '../lib/primerUso'
 import { instalar, useInstalable } from '../lib/instalarPwa'
 import { abrirMenuCompartir, avisoInstalarCerrado, cerrarAvisoInstalar, esNavegadorIntegrado, puedeCompartir } from '../lib/instalarIphone'
 
+// ¿Se está mostrando (o se mostraría) el aviso de instalar? Inicio lo usa para no apilar dos tarjetas de arranque a la vez.
+export function avisoInstalarVisible() {
+  const d = detectarDispositivo()
+  return !avisoInstalarCerrado() && !estaInstalada() && (d === 'ios' || d === 'android')
+}
+
 /**
  * Aviso de Inicio: «Pon CuadraMe en tu celular». Solo sale en un celular, en el navegador (no si ya está instalada) y
  * hasta que se cierre (14 días). Android: botón «Instalar» de un toque. iPhone: abre de una vez el menú de compartir.

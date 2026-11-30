@@ -188,7 +188,7 @@ export default function Cuentas() {
               <button
                 type="button"
                 onClick={() => abrirDetalle(c.id)}
-                className="block w-full text-left"
+                className="block w-full text-left transition-[filter] hover:brightness-105"
               >
                 <span className="sr-only">Ver detalle de {c.nombre}. </span>
                 <TarjetaCuenta cuenta={c} etiqueta={etiquetaCuenta(c).etiqueta} ultimoMovimiento={resumen ? (resumen.ultimo_por_cuenta?.[c.id] ?? null) : undefined} />
@@ -202,7 +202,7 @@ export default function Cuentas() {
               {/* La acción principal (ver movimientos) queda a la vista; lo demás (si coincide con el banco y
                   cuánto rinde) va plegado y solo pide datos al abrirse. */}
               <div className="flex items-center justify-between gap-2">
-                <Link to={`/movimientos?cuenta=${c.id}`} className="inline-flex items-center gap-1 text-xs text-accent font-semibold min-h-11 px-1">
+                <Link to={`/movimientos?cuenta=${c.id}`} className="inline-flex items-center gap-1 text-xs text-accent font-semibold min-h-11 px-1 hover:underline underline-offset-4">
                   Ver sus movimientos
                 </Link>
                 <button

@@ -244,7 +244,7 @@ function TarjetaMeta({ meta: m, plan, consejo, indice, onAportar }) {
               type="button"
               onClick={() => setVerOpciones((v) => !v)}
               aria-expanded={verOpciones}
-              className="text-xs font-semibold text-accent min-h-11 pr-2"
+              className="text-xs font-semibold text-accent min-h-11 pr-2 hover:underline underline-offset-4"
             >
               {verOpciones ? 'Ocultar otras opciones' : 'Ver otras opciones'}
             </button>

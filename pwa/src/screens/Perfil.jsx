@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LayoutGrid, UsersRound, Bell, ShieldCheck, User, Flag, Mail, Receipt, Check, ChevronDown, ChevronRight, CopyCheck, CreditCard, FileText, GraduationCap, Landmark, Link2, List, LogOut, MessageCircle, Trash2, Palette, PiggyBank, RefreshCw, Repeat, Sprout, Tag, Users, Wand2, LifeBuoy } from 'lucide-react'
+import { LayoutGrid, UsersRound, Bell, ShieldCheck, User, Flag, Mail, Receipt, Check, ChevronDown, ChevronRight, CopyCheck, CreditCard, FileText, GraduationCap, Landmark, Link2, List, LogOut, MessageCircle, Palette, PiggyBank, RefreshCw, Repeat, Sprout, Tag, Users, Wand2, LifeBuoy } from 'lucide-react'
 import { useTheme, THEMES, ACENTOS } from '../lib/ThemeContext'
 import { useAuth } from '../lib/AuthContext'
 import { api } from '../lib/api'
@@ -38,6 +38,7 @@ export default function Perfil() {
   const [mostrarCuadri, cambiarCuadri] = useMostrarCuadri()
   const [permisoPush, setPermisoPush] = useState('default')
   const [cargandoPush, setCargandoPush] = useState(false)
+  const [probandoPush, setProbandoPush] = useState(false)
   // Por qué no se pueden activar y qué hacer (antes el interruptor solo fallaba con un aviso suelto)
   const ayudaPush = esIphoneSinInstalar()
     ? 'En iPhone primero añade CuadraMe a tu pantalla de inicio (botón «Instalar» en Inicio o en Ayuda), ábrela desde ese ícono y vuelve aquí.'
@@ -147,6 +148,20 @@ export default function Perfil() {
       await api.actualizarConfianzaAutoimport(valor)
     } catch {} finally {
       setGuardandoConfianza(false)
+    }
+  }
+
+  // «Probar»: manda una notificación de prueba SOLO a esta persona y dice si salió (antes no había forma de comprobarlo)
+  async function probarNotificacion() {
+    setProbandoPush(true)
+    try {
+      const r = await api.pushProbar()
+      if (r?.enviados > 0) avisar('Listo: te enviamos una notificación de prueba. Debe llegar en unos segundos.', 'ok')
+      else avisar('No pudimos enviarte la prueba. Apaga y vuelve a activar las notificaciones; si sigue igual, avísanos desde «Tu opinión».')
+    } catch (err) {
+      avisar(err?.message || 'No pudimos enviar la prueba. Revisa tu conexión e intenta de nuevo.')
+    } finally {
+      setProbandoPush(false)
     }
   }
 
@@ -496,6 +511,20 @@ export default function Perfil() {
             </button>
           </div>
 
+          {permisoPush === 'granted' && (
+            <div className="mt-2 px-1 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={probarNotificacion}
+                disabled={probandoPush}
+                className="btn btn-secundario btn-sm"
+                data-testid="probar-notificacion"
+              >
+                {probandoPush ? 'Enviando…' : 'Enviarme una prueba'}
+              </button>
+              <span className="text-xs text-ink-soft">Para comprobar que te llegan.</span>
+            </div>
+          )}
           {permisoPush !== 'granted' && ayudaPush && (
             <p className="text-xs mt-2 px-1 text-ink-soft" role="note" data-testid="ayuda-push">{ayudaPush}</p>
           )}

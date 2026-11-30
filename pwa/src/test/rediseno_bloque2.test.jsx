@@ -145,3 +145,27 @@ describe('Notificaciones en iPhone', () => {
     expect(fuente).toContain('data-testid="ayuda-push"')
   })
 })
+
+// Una tarjeta de arranque a la vez en Inicio, y el botón de prueba de notificación.
+import { avisoInstalarVisible } from '../components/AvisoInstalar'
+describe('Inicio: tarjetas de arranque y notificación de prueba', () => {
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Version/17.4 Mobile/15E148 Safari/604.1'
+  const escritorio = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'
+  it('en un celular sin instalar el aviso de instalar está visible (y «¿Cómo quieres usar?» espera)', () => {
+    vi.stubGlobal('navigator', { userAgent: iphone, standalone: false })
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
+    try { localStorage.clear() } catch { /* sin almacenamiento */ }
+    expect(avisoInstalarVisible()).toBe(true)
+  })
+  it('en escritorio no hay aviso de instalar, así que no estorba a la otra tarjeta', () => {
+    vi.stubGlobal('navigator', { userAgent: escritorio, standalone: false })
+    expect(avisoInstalarVisible()).toBe(false)
+  })
+  it('Perfil trae «Enviarme una prueba» solo con las notificaciones activas y dice si salió', () => {
+    const fuente = readFileSync(join(process.cwd(), 'src', 'screens/Perfil.jsx'), 'latin1')
+    expect(fuente).toContain('data-testid="probar-notificacion"')
+    expect(fuente).toContain("permisoPush === 'granted' && (")
+    expect(fuente).toContain('api.pushProbar()')
+    expect(fuente).toContain('r?.enviados > 0')
+  })
+})

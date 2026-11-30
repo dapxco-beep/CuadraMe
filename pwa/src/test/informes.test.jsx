@@ -173,12 +173,20 @@ describe('Informe "En qué gasto"', () => {
   })
 
   it('periodo personalizado manda desde y hasta al backend', async () => {
-    render(<MemoryRouter><Informe /></MemoryRouter>)
-    await screen.findByText(/Gastaste en/)
-    await userEvent.click(screen.getByRole('button', { name: 'Personalizado' }))
-    await waitFor(() =>
-      expect(api.informeGasto).toHaveBeenLastCalledWith(expect.objectContaining({ periodo: 'rango', desde: expect.any(String), hasta: expect.any(String) }))
-    )
+    // Fecha fija a mitad de mes: el último día de un mes «Este mes» ya es un mes completo y la app lo pide como «mes» (con su nombre),
+    // así que la prueba dependía del día en que se corría.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 9, 15, 12))
+    try {
+      render(<MemoryRouter><Informe /></MemoryRouter>)
+      await screen.findByText(/Gastaste en/)
+      await userEvent.click(screen.getByRole('button', { name: 'Personalizado' }))
+      await waitFor(() =>
+        expect(api.informeGasto).toHaveBeenLastCalledWith(expect.objectContaining({ periodo: 'rango', desde: expect.any(String), hasta: expect.any(String) }))
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('sin datos en el periodo ofrece el último mes con gastos', async () => {

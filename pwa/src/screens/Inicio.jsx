@@ -28,7 +28,7 @@ import ConsejoParaTi from '../components/ConsejoParaTi'
 import TarjetaTuPlata from '../components/TuPlataTrabajando'
 import TarjetaCostos from '../components/TarjetaCostos'
 import SeccionPlegable from '../components/SeccionPlegable'
-import AvisoInstalar from '../components/AvisoInstalar'
+import AvisoInstalar, { avisoInstalarVisible } from '../components/AvisoInstalar'
 import Sparkline, { resumenTendencia } from '../components/Sparkline'
 import Icono from '../components/Icono'
 import { Boton } from '../components/ui'
@@ -405,7 +405,8 @@ export default function Inicio() {
             despuesDelSaldo={(
               <>
                 <AvisoInstalar className="mx-6 mt-3" />
-                {movimientos.length >= 3 && <InvitacionPerfil className="mx-6 mt-3" />}
+                {/* Una tarjeta de arranque a la vez: «¿Cómo quieres usar…?» espera a que se instale o se cierre el aviso de instalar */}
+                {movimientos.length >= 3 && !avisoInstalarVisible() && <InvitacionPerfil className="mx-6 mt-3" />}
               </>
             )}
             saldo={gastarSaldo}

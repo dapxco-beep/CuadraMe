@@ -108,3 +108,27 @@ Revisión pedida tras ver cortes horizontales en iPhone.
 - **Informes > Gastos sin gastos en el periodo (hallazgo #15):** se oculta el calendario de ceros; queda el estado vacío con su acción. La tarjeta «Todavía no veo cobros del banco» se conserva porque no depende del periodo.
 - **Movimiento reducido:** ya estaba cubierto en `index.css` (`prefers-reduced-motion` incluye `screen-enter` y `stagger-item`); sin cambios.
 - Pruebas: 186 archivos / 1630. Build OK.
+
+---
+
+# Cierre de pendientes (2026-11-30, rama `ux/ajustes-3`)
+Listado revisado de todo lo que había quedado abierto, y qué se hizo con cada cosa.
+
+| Pendiente | Resultado |
+|---|---|
+| Carriles de chips «cortados» en iPhone | Hecho (borde difuminado + espacio al final; candado en pruebas) |
+| Informes > Gastos vacío (#15) | Hecho (sin calendario de ceros) |
+| Meses por cuenta cortados en Traer movimientos | Hecho (tres meses completos, según el ancho del carril) |
+| Ejes de gráficos del Resumen a 9–10 px; botones de Categorías a 36 px | Hecho (11 px; 44 px) |
+| Interruptor «Alertas de presupuesto» activaba TODO | Hecho: «Notificaciones en este celular» + qué hacer en iPhone sin instalar, permiso bloqueado o sin soporte |
+| No había forma de probar una notificación | Hecho: «Enviarme una prueba» (usa `/push/probar`, solo a la propia persona) |
+| Tutoriales poco interactivos | Hecho: **guía paso a paso sobre la pantalla real** (`PistasGuiadas`) para «Anotar un gasto», desde Ayuda y Perfil («Practica anotando un gasto», `/agregar?guia=1`): anillo sobre cada parte, celebra cuando la persona escribe o toca lo pedido, no bloquea la pantalla, teclado/Escape, foco al título, sin movimiento si se pidió reducirlo. Solo guarda si la persona toca Guardar |
+| Dos tarjetas de arranque apiladas en Inicio (celular) | Hecho: «¿Cómo quieres usar CuadraMe?» espera a que se instale o se cierre «Instala la app» |
+| Hover sin respuesta en enlaces de texto y tarjeta de cuenta | Hecho (subrayado / brillo solo en dispositivos con mouse). Botón principal ya tenía hover (brillo) |
+| Prueba de Informes que fallaba el último día del mes | Hecho: la prueba fijaba mal la fecha (no era un error de la app): ese día «Este mes» es un mes completo y se pide como «mes» |
+| `verificar_produccion.sh` desactualizado (Railway; marcaba fallo si web y API difieren) | Hecho: nota en vez de fallo, `SOLO=web\|api`, y sin mensajes de Railway |
+| Aviso `Trash2` sin usar en Perfil | Hecho |
+| Enlace del nombre de cada fila de Movimientos de 30 px de alto | Sin cambio a propósito: cumple el mínimo de 24 px (WCAG 2.2) y subirlo deshace la densidad ganada |
+| Franja Ingresos/Gastos/Neto con cifras de 11 dígitos | Sin cambio: no es un caso realista |
+| Safari real en iPhone | Pendiente de la persona (se probó con Chrome emulando iPhone) |
+| Cuántas personas tienen notificaciones activas en producción / que un aviso llegue a un teléfono real | No verificable sin acceso a la base de producción; se comprueba activando las notificaciones y tocando «Enviarme una prueba» |

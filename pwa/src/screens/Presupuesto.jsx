@@ -332,7 +332,7 @@ export default function Presupuesto() {
           <p className="text-xs text-ink-soft mt-3">
             Es un cálculo con tus pagos fijos y lo que sueles gastar. No es una promesa.
           </p>
-          <Link to="/recurrentes" className="inline-flex items-center gap-1 text-xs text-accent font-semibold mt-1 min-h-11">
+          <Link to="/recurrentes" className="inline-flex items-center gap-1 text-xs text-accent font-semibold mt-1 min-h-11 hover:underline underline-offset-4">
             Ver tus pagos fijos <ChevronRight size={16} />
           </Link>
         </section>
@@ -479,7 +479,7 @@ function TarjetaPresupuesto({ p, i, animarBarras, onQuitar }) {
         onClick={() => setDetalle((v) => !v)}
         aria-expanded={detalle}
         aria-controls={idDetalle}
-        className="inline-flex items-center gap-1 text-xs text-accent font-semibold mt-1 min-h-11"
+        className="inline-flex items-center gap-1 text-xs text-accent font-semibold mt-1 min-h-11 hover:underline underline-offset-4"
       >
         {detalle ? 'Ver menos' : 'Ver detalle'}
         <ChevronRight size={16} className={detalle ? 'rotate-90' : ''} aria-hidden="true" />
@@ -505,7 +505,7 @@ function TarjetaPresupuesto({ p, i, animarBarras, onQuitar }) {
           <div className="flex flex-wrap items-center justify-between gap-x-4">
             <Link
               to={`/movimientos?cat=${encodeURIComponent(p.categoria)}`}
-              className="inline-flex items-center gap-1 text-xs text-accent font-semibold min-h-11"
+              className="inline-flex items-center gap-1 text-xs text-accent font-semibold min-h-11 hover:underline underline-offset-4"
             >
               Ver en qué lo gastaste <ChevronRight size={16} aria-hidden="true" />
             </Link>

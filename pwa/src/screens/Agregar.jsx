@@ -1,7 +1,7 @@
 import { fechaLocalISO, hoyISO } from '../lib/fechaLocal'
 import { textoError } from '../lib/textoError'
 import { error as hapticoError, exito } from '../lib/haptico'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useVolver } from '../lib/useVolver'
 import { Calendar, Camera, Image as ImagenIcono, Info, Sparkles, Users, X } from 'lucide-react'
@@ -38,6 +38,17 @@ export function frecuentesDelTipo(frecuentes, tipo) {
   return frecuentes.filter((f) => f.tipo === tipo).slice(0, 6)
 }
 
+// Guía paso a paso (se abre con /agregar?guia=1 desde Ayuda o Perfil): señala cada parte de esta pantalla. Se baja solo al usarla.
+const PistasGuiadas = lazy(() => import('../components/PistasGuiadas'))
+const CLAVE_PRACTICA_AGREGAR = 'cuadrame:practica:agregar'
+const PASOS_GUIA = [
+  { selector: '[data-pista="tipo"]', titulo: '¿Qué vas a anotar?', texto: 'Gasto si salió plata, Ingreso si entró, y Pasar plata para moverla entre tus cuentas. Toca el que sea.', espera: 'tocar', hecho: 'Perfecto' },
+  { selector: '[data-pista="monto"]', titulo: 'Escribe cuánto fue', texto: 'Solo números, sin puntos ni comas. Por ejemplo 15000 para quince mil pesos.', espera: 'escribir', hecho: 'Muy bien, ese es el monto' },
+  { selector: '[data-pista="descripcion"]', titulo: '¿En qué fue?', texto: 'Escribe el comercio o el motivo: «Uber», «Mercado». CuadraMe adivina la categoría por ti.', espera: 'escribir', hecho: 'Listo, ya sabemos en qué fue' },
+  { selector: '[data-pista="cuenta"]', titulo: '¿De qué cuenta salió?', texto: 'Desliza y toca la tarjeta de la cuenta con la que pagaste, así su saldo queda al día.', espera: 'tocar', hecho: 'Cuenta elegida' },
+  { selector: '[data-pista="guardar"]', titulo: 'Y listo: guárdalo', texto: 'Toca Guardar. Si te equivocas, puedes deshacerlo desde el aviso que aparece. ¿Solo practicabas? Toca Cancelar y no se guarda nada.' },
+]
+
 export default function Agregar() {
   const navigate = useNavigate()
   // Cerrar o guardar vuelve a donde estaba el usuario (o a Inicio si entró directo, p. ej. desde el atajo);
@@ -53,6 +64,7 @@ export default function Agregar() {
   const [monto, setMonto] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [params0] = useSearchParams()
+  const [guiaAbierta, setGuiaAbierta] = useState(() => params0.get('guia') === '1')
   // Acceso rápido de Inicio: /agregar?tipo=income abre directo en Ingreso (o transfer en Pasar plata)
   const [tipo, setTipo] = useState(() => (['income', 'transfer'].includes(params0.get('tipo')) ? params0.get('tipo') : 'expense'))
   const [sugerirIngreso, setSugerirIngreso] = useState(null) // { monto, cuentaId } tras registrar un ingreso
@@ -341,7 +353,7 @@ export default function Agregar() {
         </button>
       </header>
 
-      <div className="px-5 flex gap-2 mt-2">
+      <div className="px-5 flex gap-2 mt-2" data-pista="tipo">
         {[
           { id: 'expense', label: 'Gasto' },
           { id: 'income', label: 'Ingreso' },
@@ -453,7 +465,7 @@ export default function Agregar() {
       )}
 
       <div className="flex flex-col items-center justify-center px-8 py-8">
-        <div className="flex items-baseline gap-1">
+        <div className="flex items-baseline gap-1" data-pista="monto">
           <span className="text-3xl font-semibold text-ink-soft">$</span>
           <InputMonto entero
             value={monto}
@@ -475,6 +487,7 @@ export default function Agregar() {
           onBlur={onDescripcionBlur}
           placeholder="¿En qué fue? (ej. Éxito, Uber, Netflix)"
           aria-label="¿En qué fue?"
+          data-pista="descripcion"
           autoCapitalize="sentences"
           autoComplete="off"
           enterKeyHint="done"
@@ -509,7 +522,7 @@ export default function Agregar() {
       )}
 
       {cuentas.length > 1 && (
-        <div className="mb-4">
+        <div className="mb-4" data-pista="cuenta">
           <p className="px-5 text-xs text-ink-soft mb-2 font-medium uppercase tracking-wide">
             {esTransferencia ? 'Desde' : 'Cuenta'}
             {cuentaActual && <span className="normal-case tracking-normal"> · <b className="text-ink">{cuentaActual.nombre}</b></span>}
@@ -633,6 +646,7 @@ export default function Agregar() {
         <button
           onClick={() => guardar()}
           disabled={guardando}
+          data-pista="guardar"
           className="btn btn-primario btn-grande w-full active:scale-[0.98] transition-transform"
         >
           {guardando ? 'Guardando...' : esTransferencia ? (destinosPosibles.find((c) => c.id === destinoId)?.tipo === 'credito' ? 'Pagar la tarjeta' : 'Pasar la plata') : 'Guardar movimiento'}
@@ -648,6 +662,21 @@ export default function Agregar() {
           Compartir con otros (dividir, vaca, parche)
         </button>
       </div>
+
+      {guiaAbierta && (
+        <Suspense fallback={null}>
+          <PistasGuiadas
+            pasos={PASOS_GUIA}
+            etiqueta="Guía para anotar un movimiento"
+            onCerrar={(motivo) => {
+              setGuiaAbierta(false)
+              if (motivo === 'terminado') {
+                try { localStorage.setItem(CLAVE_PRACTICA_AGREGAR, '1') } catch { /* sin almacenamiento */ }
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

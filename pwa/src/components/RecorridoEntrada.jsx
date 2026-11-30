@@ -79,6 +79,18 @@ export default function RecorridoEntrada({ variante = 'enlace' }) {
               <span className="t-apoyo">Conoce CuadraMe en 1 minuto ({TOTAL_PASOS} tarjetas)</span>
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => navegar('/agregar?guia=1')}
+            data-testid="practicar-gasto"
+            className="min-h-11 flex items-start gap-2 text-left mt-1"
+          >
+            <Icono icono={Play} tam="sm" className="text-accent mt-0.5 shrink-0" />
+            <span className="flex flex-col">
+              <span className="text-sm font-semibold text-accent">Practica anotando un gasto</span>
+              <span className="t-apoyo">Te señalo cada parte de la pantalla. Solo se guarda si tú lo guardas.</span>
+            </span>
+          </button>
         </section>
       )}
       {abierto && (
