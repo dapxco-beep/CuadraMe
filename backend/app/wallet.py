@@ -201,6 +201,11 @@ def mapear_cuenta_ex(cuentas: list, tarjeta: str | None, cuenta_nombre: str | No
 
     cn = _norm(cuenta_nombre)
     if cn:
+        # Un nombre IDÉNTICO gana siempre: «Nu Colombia» también está dentro de «Nu Colombia Crédito», y sin esto el desempate
+        # por uso reciente mandaba a la tarjeta lo que ya se había decidido que era de ahorros.
+        exactas = [c for c in cuentas if _norm(c.nombre) == cn]
+        if len(exactas) == 1:
+            return exactas[0], "cuenta", []
         grupo = [c for c in cuentas if cn in _norm(c.nombre) or any(cn in a for a in alias_de(c))]
         if grupo:
             cuenta, empate = _decidir_empate(grupo, producto, ultimo_uso)
