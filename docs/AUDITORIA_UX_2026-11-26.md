@@ -140,3 +140,11 @@ Listado revisado de todo lo que había quedado abierto, y qué se hizo con cada 
 - **Guía «Conoce tu Inicio»** (`/?guia=1`, desde Ayuda y Perfil): 4 pasos sobre la pantalla real (saldo, accesos rápidos, botón + / botón de la barra lateral, «Más» / buscador del menú). Solo señala; no toca ni guarda nada. Quita `?guia=1` de la URL al cerrar.
 - Revisadas sin hallazgos nuevos: Deudas, Pagos fijos, Inversiones, Importar, Dividir, Parche, Vacas, Asistente, Impuestos, Compartir, Amigos (celular con datos y cuenta vacía; escritorio con datos).
 - Se mantienen a propósito: ejes de gráficos a 11 px; enlace del nombre en filas de Movimientos a 30 px de alto; texto largo «Actualizamos los atajos…» en Traer > Automático (es de la otra sesión de atajos).
+
+# Ronda 5 (2026-12-01): accesibilidad con comprobaciones propias
+Sin `axe-core` en el proyecto (y sin agregar dependencias), se escribió un auditor propio sobre 25 pantallas × 390/1280 px: controles sin nombre, IDs duplicados, foco dentro de `aria-hidden`, saltos de títulos, un solo `h1`/`main`, campos sin etiqueta, imágenes sin `alt`, `tabindex` positivo, `lang`, etiqueta visible contenida en el nombre accesible (WCAG 2.5.3) y controles anidados.
+- **Informes > Presupuesto vs gasto real:** el enlace de cada fila tenía un `aria-label` redactado distinto del texto visible (143 casos, 10 pantallas). Ahora el nombre sale del texto de la fila + «Ver movimientos de».
+- **Movimientos > «Descargar en CSV»:** `aria-label="Exportar CSV"` no contenía el texto visible; se quitó.
+- **Hojas (Aportar a una meta):** con un campo `autoFocus`, al cerrar con Escape el foco se perdía (volvía al inicio de la página). `Hoja` anota ahora quién la abrió antes de que el campo tome el foco. Prueba nueva que falla con la versión anterior.
+- Sin hallazgos: controles sin nombre, IDs duplicados, saltos de título, campos sin etiqueta, imágenes sin alt, foco atrapado (5 diálogos: rol, `aria-modal`, nombre, foco entra, Tab no se escapa, Escape cierra), indicador de foco visible (488 paradas de Tab).
+- Guías nuevas en 8 temas × 3 acentos: contraste ≥ 4,5:1 en los 48 casos.

@@ -219,10 +219,16 @@ export default function Hoja({
     return () => document.removeEventListener('keydown', alTeclear)
   }, [abierta, id, cerrar])
 
-  // Foco: entra a la hoja al abrir y vuelve a quien la abrió al cerrar
+  // Foco: entra a la hoja al abrir y vuelve a quien la abrió al cerrar.
+  // Quién la abrió se anota DURANTE el render, antes de que un campo con autoFocus (p. ej. «Aportar») se lleve el foco:
+  // si se anotara en el efecto, «quien la abrió» sería ese campo, que desaparece al cerrar, y el foco se perdería.
+  const quienAbrio = useRef(null)
+  const estabaAbierta = useRef(false)
+  if (abierta && !estabaAbierta.current && typeof document !== 'undefined') quienAbrio.current = document.activeElement
+  estabaAbierta.current = abierta
   useEffect(() => {
     if (!abierta) return undefined
-    const previo = document.activeElement
+    const previo = quienAbrio.current
     if (panel.current && !panel.current.contains(document.activeElement)) panel.current.focus({ preventScroll: true })
     return () => {
       if (previo && previo.isConnected && typeof previo.focus === 'function') previo.focus({ preventScroll: true })

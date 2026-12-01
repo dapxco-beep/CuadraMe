@@ -169,3 +169,32 @@ describe('Inicio: tarjetas de arranque y notificación de prueba', () => {
     expect(fuente).toContain('r?.enviados > 0')
   })
 })
+
+// Hojas: al cerrar con Escape el foco vuelve a quien las abrió, aunque tengan un campo con autoFocus (Aportar a una meta)
+import { useState } from 'react'
+import Hoja from '../components/Hoja'
+describe('Hoja: el foco vuelve a quien la abrió', () => {
+  function Abridor() {
+    const [abierta, setAbierta] = useState(false)
+    return (
+      <div>
+        <button onClick={() => setAbierta(true)}>Aportar ahora</button>
+        {abierta && (
+          <Hoja onCerrar={() => setAbierta(false)} titulo="Aportar">
+            <input autoFocus aria-label="Cuánto aportas" />
+          </Hoja>
+        )}
+      </div>
+    )
+  }
+  it('con un campo autoFocus dentro: el foco entra al campo y al cerrar regresa al botón', async () => {
+    render(<Abridor />)
+    const boton = screen.getByRole('button', { name: 'Aportar ahora' })
+    boton.focus()
+    await userEvent.click(boton)
+    await waitFor(() => expect(screen.getByLabelText('Cuánto aportas')).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByLabelText('Cuánto aportas')).toBeNull())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Aportar ahora' })).toHaveFocus())
+  })
+})

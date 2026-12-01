@@ -143,7 +143,7 @@ describe('Informes > Resumen', () => {
     const panel = await screen.findByRole('region', { name: 'Presupuesto vs. gasto real' })
     expect(within(panel).getAllByText(/Superado · /)).toHaveLength(2)
     expect(within(panel).getByText('Te pasaste $14.839')).toBeInTheDocument()
-    const enlace = within(panel).getByRole('link', { name: /Comida: gastaste \$150\.000 de \$145\.161, Superado/ })
+    const enlace = within(panel).getByRole('link', { name: /Ver movimientos de .*Comida.*\$150\.000.*de \$145\.161.*Superado/ })
     expect(enlace).toHaveAttribute('href', '/movimientos?cat=Comida&tipo=expense&desde=2026-10-01&hasta=2026-10-15')
     expect(within(panel).getByText(/0,48 meses de límite/)).toBeInTheDocument()
   })

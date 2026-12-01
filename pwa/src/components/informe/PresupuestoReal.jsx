@@ -56,8 +56,9 @@ export default function PresupuestoReal({ datos, fmt, parametrosMov = '' }) {
                   <Link
                     to={`/movimientos?cat=${encodeURIComponent(c.categoria)}&tipo=expense&${parametrosMov}`}
                     className="block py-3 min-h-[56px]"
-                    aria-label={`${c.categoria}: gastaste ${fmt(c.gastado)} de ${fmt(c.presupuesto)}, ${e.texto}. Ver movimientos`}
                   >
+                    {/* El nombre del enlace sale del texto visible de la fila (así «tocar Disponible…» por voz funciona); solo se le suma el destino */}
+                    <span className="sr-only">Ver movimientos de </span>
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-sm font-medium truncate">{c.categoria}</p>
                       <p className="text-sm font-semibold t-cifra shrink-0">{fmt(c.gastado)} <span className="text-xs font-normal text-ink-soft">de {fmt(c.presupuesto)}</span></p>

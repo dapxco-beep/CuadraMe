@@ -1237,7 +1237,7 @@ export default function Movimientos() {
                       ))}
                     </select>
                   </label>
-                  <Boton variante="fantasma" tam="sm" onClick={() => exportar('csv')} aria-label="Exportar CSV" className="col-span-full justify-start">
+                  <Boton variante="fantasma" tam="sm" onClick={() => exportar('csv')} className="col-span-full justify-start">
                     <Download size={16} aria-hidden="true" /> Descargar en CSV
                   </Boton>
                 </div>
