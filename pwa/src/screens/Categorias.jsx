@@ -23,7 +23,7 @@ const COLORES = ['#d9622b', '#d9a441', '#2f6b3f', '#2f7f9a', '#6a5acd', '#b0447a
 export default function Categorias() {
   const embebido = useEmbebido()
   const volver = useVolver('/perfil')
-  const { categorias, cargando, recargar } = useCategorias()
+  const { categorias, cargando, recargar, error } = useCategorias()
   const [mostrarOcultas, setMostrarOcultas] = useState(true)
   const [mostrarForm, setMostrarForm] = useState(false)
   const [editando, setEditando] = useState(null)
@@ -78,10 +78,13 @@ export default function Categorias() {
       </p>
 
       <div className="mx-6 mt-4 flex items-center justify-between gap-3">
-        <p className="text-xs text-ink-soft font-medium uppercase tracking-wide" data-testid="contador-categorias">
-          {activas.length} {activas.length === 1 ? 'activa' : 'activas'} · {ocultas.length}{' '}
-          {ocultas.length === 1 ? 'oculta' : 'ocultas'}
-        </p>
+        {/* Si no se pudieron traer, «0 activas · 0 ocultas» sería mentira */}
+        {!(error && categorias.length === 0) && (
+          <p className="text-xs text-ink-soft font-medium uppercase tracking-wide" data-testid="contador-categorias">
+            {activas.length} {activas.length === 1 ? 'activa' : 'activas'} · {ocultas.length}{' '}
+            {ocultas.length === 1 ? 'oculta' : 'ocultas'}
+          </p>
+        )}
         <label className={`flex items-center gap-2 text-xs font-medium text-ink cursor-pointer ${ocultas.length === 0 ? 'hidden' : ''}`}>
           Mostrar ocultas
           <button
@@ -103,6 +106,11 @@ export default function Categorias() {
 
       {cargando && categorias.length === 0 ? (
         <EsqueletoLista filas={6} className="mx-6 mt-6" etiqueta="Cargando categorías" />
+      ) : error && categorias.length === 0 ? (
+        <div className="mx-6 mt-6 rounded-2xl bg-danger-soft p-6 text-center" role="alert">
+          <p className="text-sm text-danger mb-3">{error}</p>
+          <button type="button" onClick={recargar} className="btn btn-secundario btn-sm">Reintentar</button>
+        </div>
       ) : (
         <>
           <div className="mx-6 mt-3 rounded-2xl bg-paper-raised border border-line divide-y divide-line overflow-hidden">

@@ -101,7 +101,7 @@ export default function ReglasCategoria() {
       ) : error ? (
         <div className="mx-6 mt-6 rounded-2xl bg-danger-soft p-6 text-center">
           <p className="text-sm text-danger mb-3">{error}</p>
-          <button onClick={cargar} className="text-sm font-semibold text-danger underline">
+          <button onClick={cargar} className="btn btn-secundario btn-sm">
             Reintentar
           </button>
         </div>

@@ -66,7 +66,7 @@ export default function Panorama() {
       {error && (
         <div role="alert" className="mx-5 mt-6 card-marca bg-danger-soft p-4 text-center">
           <p className="text-sm text-danger">{error}</p>
-          <button type="button" onClick={() => setRecarga((n) => n + 1)} className="mt-2 min-h-11 px-3 text-sm font-semibold text-danger underline">
+          <button type="button" onClick={() => setRecarga((n) => n + 1)} className="mt-2 btn btn-secundario btn-sm">
             Reintentar
           </button>
         </div>

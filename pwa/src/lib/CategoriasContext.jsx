@@ -8,11 +8,13 @@ export function CategoriasProvider({ children }) {
   const { usuario } = useAuth()
   const [categorias, setCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('') // por qué no se pudieron traer (para que Categorías no diga «no tienes» cuando en realidad falló)
   const [subcategorias, setSubcategorias] = useState([]) // [{id, categoria, nombre, movimientos}]
 
   const recargar = useCallback(async () => {
     if (!usuario) return
     setCargando(true)
+    setError('')
     try {
       // Siempre se piden TAMBIÉN las ocultas: la pantalla de Categorías las
       // necesita para poder reactivarlas, y los íconos de movimientos viejos
@@ -27,7 +29,8 @@ export function CategoriasProvider({ children }) {
       } catch {
         /* sin subcategorías */
       }
-    } catch {
+    } catch (err) {
+      setError(err?.message || 'No pudimos cargar tus categorías. Revisa tu conexión e intenta de nuevo.')
       // si falla, se sigue usando lo que ya había en memoria — las pantallas
       // que dependen de esto (Agregar, Presupuesto...) no deben bloquearse
       // por un fallo de red al listar categorías.
@@ -63,7 +66,7 @@ export function CategoriasProvider({ children }) {
 
   return (
     <CategoriasContext.Provider
-      value={{ categorias, activas, nombres, nombresDe, nombresPresupuesto, iconoDe, colorDe, cargando, recargar, subcategorias, subsDe }}
+      value={{ categorias, activas, nombres, nombresDe, nombresPresupuesto, iconoDe, colorDe, cargando, error, recargar, subcategorias, subsDe }}
     >
       {children}
     </CategoriasContext.Provider>

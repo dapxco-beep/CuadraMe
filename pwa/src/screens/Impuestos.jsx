@@ -146,7 +146,12 @@ export default function Impuestos() {
       <TarjetaRenta />
       <TarjetaGmfMes />
 
-      {error && <p className="px-5 mt-4 text-sm text-danger">{error}</p>}
+      {error && (
+        <div role="alert" className="mx-5 mt-4 rounded-2xl bg-danger-soft p-5 text-center">
+          <p className="text-sm text-danger mb-3">{error}</p>
+          <button type="button" onClick={() => cargar()} className="btn btn-secundario btn-sm">Reintentar</button>
+        </div>
+      )}
       {!datos && !error && <EsqueletoLista filas={4} className="px-5 mt-6" etiqueta="Calculando" />}
 
       {datos && (

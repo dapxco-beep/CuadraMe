@@ -148,3 +148,11 @@ Sin `axe-core` en el proyecto (y sin agregar dependencias), se escribió un audi
 - **Hojas (Aportar a una meta):** con un campo `autoFocus`, al cerrar con Escape el foco se perdía (volvía al inicio de la página). `Hoja` anota ahora quién la abrió antes de que el campo tome el foco. Prueba nueva que falla con la versión anterior.
 - Sin hallazgos: controles sin nombre, IDs duplicados, saltos de título, campos sin etiqueta, imágenes sin alt, foco atrapado (5 diálogos: rol, `aria-modal`, nombre, foco entra, Tab no se escapa, Escape cierra), indicador de foco visible (488 paradas de Tab).
 - Guías nuevas en 8 temas × 3 acentos: contraste ≥ 4,5:1 en los 48 casos.
+
+# Ronda 6 (2026-12-01): qué pasa cuando falla la conexión
+Se cortó el endpoint de datos de 18 pantallas (celular) y se miró qué dice cada una.
+- **Categorías** decía «0 activas · 0 ocultas — No tienes categorías activas» cuando en realidad había fallado la carga (el proveedor `CategoriasContext` se tragaba el error). Ahora expone `error`, la pantalla muestra el aviso con «Reintentar» y no afirma conteos falsos. Prueba nueva (`categorias_error.test.jsx`).
+- **«Reintentar» uniforme:** 8 pantallas lo mostraban como texto rojo subrayado (Inversiones, Pagos fijos, Deudas, Patrimonio, Por categorizar, Reglas, Entrenar categorías, Panorama); ahora usan el botón del sistema (`btn btn-secundario btn-sm`), igual que Movimientos, Metas y Presupuesto.
+- **Impuestos:** el error era una línea suelta sin salida; ahora es un aviso con «Reintentar».
+- Correctas ya: Movimientos, Presupuesto, Metas, Inversiones, Pagos fijos, Informes (Resumen/Gastos/Mi mes/Patrimonio), Colectas, Parche, Traer movimientos.
+- Pendiente menor: Cierre de mes muestra el error en rojo pero debajo sigue el texto normal «Aún no hay cierre de…» con una lista de revisiones; no engaña, pero podría ocultarse.
