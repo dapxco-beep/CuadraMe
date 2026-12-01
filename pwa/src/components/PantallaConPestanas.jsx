@@ -30,7 +30,7 @@ export default function PantallaConPestanas({ titulo, pestanas, raiz = false }) 
         <h1 className={raiz ? 'text-2xl font-bold' : 'text-xl font-semibold'}>{titulo}</h1>
         <div ref={setDestinoAcciones} data-testid="acciones-pantalla" className="ml-auto shrink-0 flex items-center gap-2 [&>div:empty]:hidden" />
       </header>
-      <div role="tablist" aria-label={titulo} className="pl-5 pr-9 pb-1 flex gap-2 overflow-x-auto no-scrollbar borde-fade-der">
+      <div role="tablist" aria-label={titulo} className="pl-5 pr-9 pb-1 flex gap-2 overflow-x-auto no-scrollbar borde-fade-lados">
         {pestanas.map((p) => {
           const es = p.id === activa.id
           return (

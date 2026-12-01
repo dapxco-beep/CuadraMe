@@ -200,7 +200,7 @@ function FilaCategoria({ c, onEditar, onToggle, onSubir, onBajar }) {
         <button
           onClick={() => setAbierta((v) => !v)}
           aria-expanded={abierta}
-          className="shrink-0 h-11 min-w-[36px] px-1 flex items-center justify-center gap-0.5 text-xs text-ink-soft"
+          className="shrink-0 h-11 min-w-11 px-1 flex items-center justify-center gap-0.5 text-xs text-ink-soft"
           aria-label={`Subcategorías de ${c.nombre}`}
         >
           {nSubs > 0 && <span>{nSubs}</span>}

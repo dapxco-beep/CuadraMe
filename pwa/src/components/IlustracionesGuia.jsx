@@ -246,13 +246,13 @@ export function AndroidAccesoNotificaciones() {
 
 export function FlujoAutomatico() {
   const nodos = [
-    { x: 42, t: 'Pagas', s: 'con tu celular' },
-    { x: 126, t: 'Tu celular', s: 'avisa a CuadraMe' },
-    { x: 210, t: 'Se anota', s: 'solo' },
-    { x: 294, t: 'Tú', s: 'confirmas' },
+    { x: 42, t: 'Pagas', s: ['con tu', 'celular'] },
+    { x: 126, t: 'Tu celular', s: ['avisa a', 'CuadraMe'] },
+    { x: 210, t: 'Se anota', s: ['solo'] },
+    { x: 294, t: 'Tú', s: ['confirmas'] },
   ]
   return (
-    <svg viewBox="0 0 336 120" className="w-full h-auto" role="img" aria-label="Cómo funciona: pagas con tu celular, el celular avisa a CuadraMe, el movimiento se anota solo y tú lo confirmas con un toque">
+    <svg viewBox="0 0 336 126" className="w-full h-auto" role="img" aria-label="Cómo funciona: pagas con tu celular, el celular avisa a CuadraMe, el movimiento se anota solo y tú lo confirmas con un toque">
       {[0, 1, 2].map((i) => (
         <path key={i} d={`M${nodos[i].x + 26} 42 H${nodos[i + 1].x - 26}`} className="stroke-accent" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 6" />
       ))}
@@ -272,8 +272,10 @@ export function FlujoAutomatico() {
       <path d="M285 42 L291 48 L303 35" className="stroke-paper-raised fill-none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
       {nodos.map((n) => (
         <g key={n.t}>
-          <text x={n.x} y="84" fontSize="11" fontWeight="800" textAnchor="middle" className="fill-ink">{n.t}</text>
-          <text x={n.x} y="98" fontSize="9" textAnchor="middle" className="fill-ink-soft">{n.s}</text>
+          <text x={n.x} y="84" fontSize="12" fontWeight="800" textAnchor="middle" className="fill-ink">{n.t}</text>
+          {n.s.map((linea, k) => (
+            <text key={linea} x={n.x} y={99 + k * 13} fontSize="11" textAnchor="middle" className="fill-ink-soft">{linea}</text>
+          ))}
         </g>
       ))}
     </svg>

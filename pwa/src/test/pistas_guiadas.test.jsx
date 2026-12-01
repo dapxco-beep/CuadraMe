@@ -84,3 +84,37 @@ describe('Entrada a la práctica guiada', () => {
     expect(boton).toHaveTextContent('Solo se guarda si tú lo guardas')
   })
 })
+
+describe('Guía «Conoce tu Inicio»', () => {
+  it('Ayuda y Perfil la ofrecen y abre / con la guía', async () => {
+    render(<MemoryRouter><RecorridoEntrada /></MemoryRouter>)
+    const boton = await screen.findByTestId('conocer-inicio')
+    expect(boton).toHaveTextContent('Conoce tu Inicio')
+    expect(boton).toHaveTextContent('No toca nada')
+  })
+  it('se abre con ?guia=1, recorre lo que haya en pantalla y quita el parámetro al cerrar', async () => {
+    const { default: GuiaInicio } = await import('../components/GuiaInicio')
+    const { MemoryRouter: Ruta, useLocation } = await import('react-router-dom')
+    const Donde = () => <p data-testid="donde">{useLocation().search}</p>
+    render(
+      <Ruta initialEntries={['/?guia=1']}>
+        <div data-pista="saldo">saldo</div>
+        <nav aria-label="Acciones rápidas"><a href="#x">Gasto</a></nav>
+        <GuiaInicio />
+        <Donde />
+      </Ruta>
+    )
+    expect(await screen.findByRole('heading', { name: 'Tu plata de un vistazo' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(await screen.findByRole('heading', { name: 'Lo que más haces, a un toque' })).toBeInTheDocument()
+    // los pasos del menú móvil/lateral no están en esta pantalla: se saltan y la guía termina
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente|Entendido/ }))
+    await waitFor(() => expect(screen.queryByTestId('pista-guiada')).toBeNull())
+    expect(screen.getByTestId('donde').textContent).not.toContain('guia=1')
+  })
+  it('sin ?guia=1 no aparece nada', async () => {
+    const { default: GuiaInicio } = await import('../components/GuiaInicio')
+    render(<MemoryRouter><div data-pista="saldo">saldo</div><GuiaInicio /></MemoryRouter>)
+    expect(screen.queryByTestId('pista-guiada')).toBeNull()
+  })
+})

@@ -122,7 +122,7 @@ describe('Carriles de chips con scroll horizontal', () => {
     const lineas = readFileSync(join(process.cwd(), 'src', a), 'latin1').split('\n')
     const carriles = lineas.filter((l) => /overflow-x-auto/.test(l) && /no-scrollbar/.test(l) && /flex/.test(l) && !/snap-x/.test(l))
     expect(carriles.length).toBeGreaterThan(0)
-    carriles.forEach((l) => expect(l).toMatch(/borde-fade-der/))
+    carriles.forEach((l) => expect(l).toMatch(/borde-fade-(der|lados)/))
   })
 })
 

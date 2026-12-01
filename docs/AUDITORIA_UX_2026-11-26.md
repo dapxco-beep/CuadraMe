@@ -132,3 +132,11 @@ Listado revisado de todo lo que había quedado abierto, y qué se hizo con cada 
 | Franja Ingresos/Gastos/Neto con cifras de 11 dígitos | Sin cambio: no es un caso realista |
 | Safari real en iPhone | Pendiente de la persona (se probó con Chrome emulando iPhone) |
 | Cuántas personas tienen notificaciones activas en producción / que un aviso llegue a un teléfono real | No verificable sin acceso a la base de producción; se comprueba activando las notificaciones y tocando «Enviarme una prueba» |
+
+# Ronda 4 (2026-11-30)
+- **Pestañas de Informes, Movimientos y Cuentas de amigos:** el borde difuminado ahora está a los dos lados (`borde-fade-lados`); antes, al centrarse la pestaña activa, la de la izquierda quedaba cortada sin aviso.
+- **Diagrama «Cómo funciona» (Traer movimientos > Automático):** texto de 9 px a 11–12 px y sublíneas partidas (con 4 nodos no cabía «avisa a CuadraMe» en una línea).
+- **Categorías:** botón «Subcategorías» de 36 a 44 px.
+- **Guía «Conoce tu Inicio»** (`/?guia=1`, desde Ayuda y Perfil): 4 pasos sobre la pantalla real (saldo, accesos rápidos, botón + / botón de la barra lateral, «Más» / buscador del menú). Solo señala; no toca ni guarda nada. Quita `?guia=1` de la URL al cerrar.
+- Revisadas sin hallazgos nuevos: Deudas, Pagos fijos, Inversiones, Importar, Dividir, Parche, Vacas, Asistente, Impuestos, Compartir, Amigos (celular con datos y cuenta vacía; escritorio con datos).
+- Se mantienen a propósito: ejes de gráficos a 11 px; enlace del nombre en filas de Movimientos a 30 px de alto; texto largo «Actualizamos los atajos…» en Traer > Automático (es de la otra sesión de atajos).

@@ -64,7 +64,7 @@ function Cuerpo() {
         </div>
       </header>
 
-      <div role="tablist" aria-label="Informes" className="pl-5 pr-9 pb-1 flex gap-2 overflow-x-auto no-scrollbar borde-fade-der" data-testid="pestanas-informes">
+      <div role="tablist" aria-label="Informes" className="pl-5 pr-9 pb-1 flex gap-2 overflow-x-auto no-scrollbar borde-fade-lados" data-testid="pestanas-informes">
         {visibles.map((p) => {
           const es = p.id === activa.id
           return (

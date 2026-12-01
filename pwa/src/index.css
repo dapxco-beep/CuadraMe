@@ -897,6 +897,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [role='button']:fo
 
 /* Fila deslizable de pestañas: el borde derecho se desvanece para que se note que hay más (el relleno final deja la última pestaña limpia) */
 .borde-fade-der { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+/* Para carriles con sangría izquierda de 20 px: en reposo no toca el primer chip; al desplazar, lo que queda cortado a la izquierda también se difumina */
+.borde-fade-lados { -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 28px), transparent); }
 
 /* Franja de Cuadri (esquina superior derecha de cada pantalla) */
 .cuadri-esquina {

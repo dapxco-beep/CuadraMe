@@ -29,6 +29,7 @@ import TarjetaTuPlata from '../components/TuPlataTrabajando'
 import TarjetaCostos from '../components/TarjetaCostos'
 import SeccionPlegable from '../components/SeccionPlegable'
 import AvisoInstalar, { avisoInstalarVisible } from '../components/AvisoInstalar'
+import GuiaInicio from '../components/GuiaInicio'
 import Sparkline, { resumenTendencia } from '../components/Sparkline'
 import Icono from '../components/Icono'
 import { Boton } from '../components/ui'
@@ -394,6 +395,7 @@ export default function Inicio() {
       {/* Una sola guía a la vez: mientras el camino de 3 pasos esté incompleto, es la única. Lo demás (siguiente paso,
           «¿Qué puedes hacer?», la lista de mejoras y el recorrido de 1 minuto) vive en Inicio solo cuando no hay camino, o en Perfil y Ayuda. */}
       <SugerenciaPais />
+      <GuiaInicio />
       {/* «Instalar» y «¿Cómo quieres usar CuadraMe?» no son lo primero que alguien viene a ver: en el modo simple van después del saldo y los accesos */}
       {completo && <AvisoInstalar className="mx-6 mt-3" />}
       {!esperarSaldo && <AsistentePrimerUso variante="inicio" soloCamino camino={{ cuentas: cuentas.length, movimientos: movimientos.length, resumenVisto }} />}

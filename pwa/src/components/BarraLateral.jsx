@@ -179,6 +179,7 @@ function Lateral() {
       <NavLink
         to="/agregar"
         title="Agregar movimiento (N)"
+        data-pista="agregar-lateral"
         className="btn btn-primario boton-hover mb-3 px-3 whitespace-nowrap shadow-lg shadow-accent/25"
       >
         <Plus size={20} strokeWidth={2.5} aria-hidden="true" />
@@ -202,6 +203,7 @@ function Lateral() {
           onKeyDown={alTeclearBuscador}
           placeholder="Buscar en el menú"
           aria-label="Buscar en el menú"
+          data-pista="buscar-menu"
           autoComplete="off"
           className="w-full h-10 rounded-xl bg-paper border border-line pl-9 pr-8 text-sm placeholder:text-ink-soft outline-none focus:border-accent"
         />

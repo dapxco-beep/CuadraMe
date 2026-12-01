@@ -91,6 +91,18 @@ export default function RecorridoEntrada({ variante = 'enlace' }) {
               <span className="t-apoyo">Te señalo cada parte de la pantalla. Solo se guarda si tú lo guardas.</span>
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => navegar('/?guia=1')}
+            data-testid="conocer-inicio"
+            className="min-h-11 flex items-start gap-2 text-left mt-1"
+          >
+            <Icono icono={Compass} tam="sm" className="text-accent mt-0.5 shrink-0" />
+            <span className="flex flex-col">
+              <span className="text-sm font-semibold text-accent">Conoce tu Inicio</span>
+              <span className="t-apoyo">Un recorrido por lo que ves al abrir CuadraMe. No toca nada.</span>
+            </span>
+          </button>
         </section>
       )}
       {abierto && (

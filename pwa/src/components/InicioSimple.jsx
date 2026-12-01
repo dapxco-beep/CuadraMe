@@ -33,6 +33,7 @@ export default function InicioSimple({ despuesDelSaldo = null, saldo, notaSaldo 
         className="mx-6 mt-3 hero-marca card-marca relative overflow-hidden p-5 stagger-item"
         style={{ '--stagger-i': 0 }}
         aria-label="Cuánto tienes y qué pasó esta semana"
+        data-pista="saldo"
       >
         <Isotipo mono cuadra={cuadra} size={130} className="absolute -right-6 -bottom-8 opacity-[0.1]" />
         <div className="relative">
