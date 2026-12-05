@@ -27,6 +27,7 @@ from itertools import combinations
 from sqlalchemy.orm import Session
 
 from app import estado_aprendizaje
+from app import cuadre_desglose
 from app import cuadre_extracto as cx
 from app import deuda_tarjeta as dt
 from app import fechas_extracto as fe
@@ -195,7 +196,7 @@ def calcular(db: Session, cuenta: Cuenta, inicio_pp: datetime | None = None, *, 
     por_leer = releer_saldos.pendientes_por_historial(db, cuenta.usuario_id) if sin else set()
     for h in sin:
         mes = fe.mes_de_extracto(h, cuenta) or estado_traer._mes_de_historial(h)
-        lineas = [cx.a_fecha(i.get("fecha")) for i in _review(h) if i.get("estado") != "sobrante"]
+        lineas = [cx.a_fecha(i.get("fecha")) for i in _review(h) if i.get("estado") not in ("sobrante", "sobrante_resuelto")]
         ultima = max((x for x in lineas if x), default=None)
         base["sin_saldo"].append({
             "historial_id": h.id, "mes": mes, "etiqueta": _etiqueta(mes) if mes else "Extracto",
@@ -269,6 +270,14 @@ def calcular(db: Session, cuenta: Cuenta, inicio_pp: datetime | None = None, *, 
         }
         if cuenta.tipo == "credito":  # deuda: «Debía al inicio · Compras y cargos · Intereses · Pagos · Debo al corte · Según tu extracto»
             fila["tarjeta"] = dt.detalle_cuadre(fila, filas, _es_apertura)
+        # Desglose: de dónde sale cada peso de la diferencia (suma exactamente `dif`). Sin saldo inicial del banco no hay contra
+        # qué partir el mes, así que no se arma.
+        if abs(dif) >= TOL and not sin_ini:
+            fila["desglose"] = cuadre_desglose.desglosar(_review(h), h.lectura, filas, _es_apertura, inicio, corte, banco_cambio)
+        if cuenta.tipo == "credito":
+            despues = dt.usado_despues_del_corte((h.lectura or {}).get("resumen_tarjeta"))
+            if despues:
+                fila["despues_del_corte"] = despues
         # Causas del mes.
         if abs(dif) >= TOL:
             sobrantes = {i.get("match_id"): i for i in _review(h) if i.get("estado") == "sobrante"}
@@ -353,8 +362,14 @@ def _clasificar(filas_mes: list[dict], cuenta: Cuenta, moneda: str) -> None:
         if abs(dif) >= tol:
             f["estado"] = "diferencia"
             causa = next((c for c in f["causas"] if c.get("probable")), None)
-            f["texto"] = (f"{_con_tono(etq)} no cuadra: el banco registró {cx.pesos(dif)} {mas_menos} que tu app."
-                          + (f" {causa['texto']}" if causa else " No encuentro una línea que lo explique solo."))
+            n = len(f.get("desglose") or [])
+            # «No leí completo» no ayuda si el desglose ya dice de dónde sale cada peso
+            if causa and causa["codigo"] == "lectura_incompleta" and n:
+                causa = None
+            detalle = (f" {causa['texto']}" if causa
+                       else f" Sale de {n} {'partida' if n == 1 else 'partidas'}: míralas abajo." if n
+                       else " No encuentro una línea que lo explique solo.")
+            f["texto"] = f"{_con_tono(etq)} no cuadra: el banco registró {cx.pesos(dif)} {mas_menos} que tu app.{detalle}"
             culpable_previo = f
             if f["cadena_rota"]:
                 f["texto"] += f" Además, {_hueco(filas_mes, i, f).lower()}"

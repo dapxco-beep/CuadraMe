@@ -1,3 +1,4 @@
+import DesgloseDiferencia from './DesgloseDiferencia'
 import { useState } from 'react'
 import { AlertTriangle, CalendarClock, CheckCircle2, ChevronDown, CircleDashed, Landmark, Scale, XCircle } from 'lucide-react'
 import { api } from '../lib/api'
@@ -249,7 +250,10 @@ function BloqueCuenta({ c, mostrarNombre, onCambio }) {
                 <Accion key={`${a.tipo}-${i}`} accion={a} moneda={m} ocupado={ocupado} setOcupado={setOcupado} onHecho={onCambio} />
               )
             ))}
-            <QueFalta cuenta={c} fmt={fmt} />
+            {c.desglose?.length || c.despues_del_corte ? (
+              <DesgloseDiferencia items={c.desglose} diferencia={c.diferencia} despuesDelCorte={c.despues_del_corte} historialId={c.historial_id}
+                fechaCorte={c.periodo?.hasta} tarjeta={c.tarjeta} moneda={m} onHecho={onCambio} />
+            ) : <QueFalta cuenta={c} fmt={fmt} />}
             <EnlaceInterno to="/sincronizacion#cuadre" className="min-h-11 inline-flex items-center text-xs font-semibold text-accent">
               Abrir el cuadre de {c.nombre}
             </EnlaceInterno>

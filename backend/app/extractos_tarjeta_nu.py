@@ -67,8 +67,9 @@ _RE_CUOTAS = re.compile(r"\b(\d+)\s+de\s+(\d+)\b", re.IGNORECASE)
 _RE_FLECHA = re.compile(r"[↪↳⮡]")
 # Formatos viejos (may-ago): lo que se reconoce SIN adivinar. Una línea que empieza por «Pago»/«Abono» es un pago; la cuota de
 # manejo viene como «Cobro por cuota» (+ «de manejo» en la línea siguiente o no), «Cuota de manejo» o «Cargo por cuota».
-_RE_PAGO = re.compile(r"^(?:(?:pago|abono)s?\b|gracias\s+por\s+tu\s+pago\b)", re.IGNORECASE)
-_RE_GRACIAS = re.compile(r"^gracias\s+por\s+tu\s+pago\b", re.IGNORECASE)
+# «Gracias por tu pago» a veces llega partido y queda solo «Gracias por tu»: sigue siendo un PAGO, nunca una compra
+_RE_PAGO = re.compile(r"^(?:(?:pago|abono)s?\b|gracias\s+por\s+tu(?:\s+pago\b|\s*$))", re.IGNORECASE)
+_RE_GRACIAS = re.compile(r"^gracias\s+por\s+tu(?:\s+pago\b|\s*$)", re.IGNORECASE)
 _RE_AVANCE = re.compile(r"^cuota\s+por\s+avance\b", re.IGNORECASE)
 _RE_MANEJO = re.compile(r"^(?:(?:cobro|cargo)\s+(?:por\s+|de\s+)?(?:cuota|manejo)\b|cuota\s+(?:de\s+)?manejo\b)", re.IGNORECASE)
 _RE_INTERES = re.compile(r"^inter[eé]s(?:es)?\b", re.IGNORECASE)

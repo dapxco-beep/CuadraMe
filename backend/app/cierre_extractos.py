@@ -223,6 +223,8 @@ def _cuenta_dict(db: Session, c: Cuenta, mes: str, a: int, m: int, movs_ef: dict
     }
     if fila and estado == "no_cuadra":
         out["motivo"] = fila.get("texto")
+        out["desglose"] = fila.get("desglose", [])
+        out["despues_del_corte"] = fila.get("despues_del_corte")
         out["causas"] = [dict(x) for x in fila.get("causas", [])]
         out["acciones"] = [dict(x) for x in fila.get("acciones", [])]
     return out

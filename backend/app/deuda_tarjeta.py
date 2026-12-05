@@ -55,10 +55,42 @@ def _num(v) -> float | None:
         return None
 
 
+def deuda_por_formula(r: dict) -> float | None:
+    """La deuda al corte según la relación que cumple el resumen de Nu. Exige las tres cifras base (a pagar, restante y
+    abonaste): sin «abonaste» la suma contaría de más. None si falta alguna o da negativo."""
+    a_pagar, restante, abonaste = _num(r.get("deuda_a_pagar")), _num(r.get("deuda_restante")), _num(r.get("abonaste"))
+    if a_pagar is None or restante is None or abonaste is None:
+        return None
+    cargos = sum(_num(r.get(k)) or 0.0 for k in ("cuota_manejo", "cargos_conversion", "intereses", "comisiones_servicio", "comisiones_avances"))
+    total = round(a_pagar + restante + cargos - abonaste, 2)
+    return total if total >= 0 else None
+
+
+def usado_despues_del_corte(r: dict | None) -> float:
+    """Cupo que el extracto muestra ocupado y que NO es deuda del corte (compras hechas después). 0 si no aplica."""
+    if not isinstance(r, dict):
+        return 0.0
+    usado = _num(r.get("usado"))
+    al_corte, _ = usado_de_resumen(r)
+    if usado is None or al_corte is None:
+        return 0.0
+    return round(usado - al_corte, 2) if usado - al_corte > TOL else 0.0
+
+
 def usado_de_resumen(r: dict | None) -> tuple[float | None, str | None]:
-    """(deuda total al corte, origen). `usado` leído -> «extracto». Si no, la relación (2) -> «estimado». Si tampoco -> (None, None)."""
+    """(deuda total AL CORTE, origen). En orden de confianza:
+    a) «DEUDA TOTAL HASTA EL <corte> $X», lo que el extracto dice literalmente;
+    b) la fórmula del propio resumen: a pagar + restante + manejo + conversión + intereses + comisiones − abonaste;
+    c) el «cupo usado», que solo coincide con la deuda al corte si no se compró nada después (por eso va de último);
+    d) sin nada de lo anterior, a pagar + restante + cargos («estimado»). Si tampoco -> (None, None)."""
     if not isinstance(r, dict):
         return None, None
+    literal = _num(r.get("deuda_total_hasta"))
+    if literal is not None and literal >= 0:
+        return round(literal, 2), ORIGEN_EXTRACTO
+    por_formula = deuda_por_formula(r)
+    if por_formula is not None:
+        return por_formula, ORIGEN_EXTRACTO
     usado = _num(r.get("usado"))
     if usado is not None and usado >= 0:
         return round(usado, 2), ORIGEN_EXTRACTO
@@ -86,7 +118,7 @@ def _neto_de_lineas(h: HistorialExtracto) -> float | None:
     """Σ (pagos − compras y cargos) de las líneas del extracto; None si alguna línea no se puede dar por buena."""
     neto = 0.0
     for i in _review(h):
-        if i.get("estado") == "sobrante":
+        if i.get("estado") in ("sobrante", "sobrante_resuelto"):
             continue
         if i.get("estado") not in ESTADOS_LINEA_SUMA or i.get("tipo") not in ("income", "expense"):
             return None

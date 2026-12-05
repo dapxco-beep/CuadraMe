@@ -66,8 +66,10 @@ def contar_review(review: list[dict]) -> dict:
          "anteriores": 0, "duplicadas_detectadas": 0, "dudosas": 0, "lectura_dudosa": 0, "correcciones": 0}
     for i in review or []:
         est = i.get("estado")
-        if est == "sobrante":
-            continue  # es un movimiento tuyo que NO aparece en el extracto: no es una línea leída
+        # «sobrante» = movimiento tuyo que NO aparece en el extracto; «sobrante_resuelto» = ese mismo, ya borrado, unido o movido.
+        # Ninguno es una línea leída. Antes el resuelto caía en «estado raro» y salía como «falta registrar» sin nada que mostrar.
+        if est in ("sobrante", "sobrante_resuelto"):
+            continue
         c["leidas"] += 1
         if est in ("exacto", "aproximado", "completado"):
             c["ya_estaban"] += 1
@@ -161,7 +163,7 @@ def _mes_de_historial(h) -> str | None:
         review = json.loads(h.review_json or "[]")
     except ValueError:
         review = []
-    fechas = [d for d in (parse_bank_date(i.get("fecha")) for i in review if i.get("estado") != "sobrante") if d]
+    fechas = [d for d in (parse_bank_date(i.get("fecha")) for i in review if i.get("estado") not in ("sobrante", "sobrante_resuelto")) if d]
     if fechas:
         u = max(fechas)
         return f"{u.year:04d}-{u.month:02d}"

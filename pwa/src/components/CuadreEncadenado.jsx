@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { formatCOP } from '../lib/format'
 import { ORIENTACION, mensajeError } from '../lib/cuadreExtracto'
 import { ESTADO_MES, aFilas, firmado } from '../lib/cuadreEncadenado'
+import DesgloseDiferencia, { CorregirSaldo } from './DesgloseDiferencia'
 
 const ICONO = { cuadra: CheckCircle2, diferencia: AlertTriangle, falta_extracto: CircleDashed, cadena_rota: Link2Off, arrastra: TrendingUp, solo_saldo_inicial: AlertTriangle }
 
@@ -253,6 +254,12 @@ export default function CuadreEncadenado({ cuentaId, moneda = 'COP', datos = nul
               {m.causas?.filter((c) => c.probable && !m.texto.includes(c.texto)).map((c) => (
                 <p key={c.codigo} className="mt-1 text-ink-soft">{c.texto}</p>
               ))}
+              <DesgloseDiferencia items={m.desglose} diferencia={m.diferencia} despuesDelCorte={m.despues_del_corte} historialId={m.historial_id}
+                fechaCorte={m.fecha_corte} tarjeta={!!m.tarjeta} moneda={cur} onHecho={hecho} />
+              {/* Siempre se puede corregir un saldo mal leído, aunque el desglose no tenga partida «lectura» */}
+              {m.historial_id && !(m.desglose || []).some((x) => x.tipo === 'lectura') && (
+                <div className="text-xs"><CorregirSaldo historialId={m.historial_id} fechaCorte={m.fecha_corte} tarjeta={!!m.tarjeta} moneda={cur} onHecho={hecho} /></div>
+              )}
               {m.acciones?.length > 0 && (
                 <div className="mt-2 flex flex-col gap-2">
                   {m.acciones.map((a) => (

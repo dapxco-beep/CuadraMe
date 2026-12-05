@@ -208,9 +208,24 @@ PALABRAS_AVISO_NO_TRANSACCION = (
 )
 
 
+# Recordatorios de pago («hoy es tu fecha límite»): traen un monto, pero no se movió plata. Si se leían como transacción,
+# la deuda quedaba anotada como un gasto nuevo. Las confirmaciones («recibimos tu pago») NO entran aquí.
+_RE_RECORDATORIO_ASUNTO = re.compile(
+    r"sin pagar|no olvides (?:pagar|tu pago|hacer tu pago)|recuerda (?:pagar|tu pago|hacer tu pago)|recordatorio de (?:tu )?pago"
+    r"|pago (?:esta )?(?:proximo a vencer|por vencer)|(?:pago|factura|tarjeta|cuota) vence|vence (?:hoy|manana|pronto)"
+    r"|(?:tu )?fecha limite de pago|se acerca (?:la|tu) fecha")
+_RE_RECORDATORIO_TEXTO = re.compile(r"hoy es tu fecha limite de pago|manana es tu fecha limite de pago|recordarte que .{0,60}fecha limite")
+
+
+def es_recordatorio_de_pago(asunto: str, snippet: str = "") -> bool:
+    return bool(_RE_RECORDATORIO_ASUNTO.search(_sin_acentos(asunto)) or _RE_RECORDATORIO_TEXTO.search(_sin_acentos(snippet)))
+
+
 def es_aviso_no_transaccion(asunto: str, snippet: str = "") -> bool:
     """True si el correo es un aviso (extracto listo, tarjeta agregada, pago fallido, publicidad...) y no
     una transacción. Se mira sobre todo el ASUNTO; el fragmento solo para «faltan fondos» y similares."""
+    if es_recordatorio_de_pago(asunto, snippet):
+        return True
     a = _sin_acentos(asunto)
     if any(p in a for p in PALABRAS_AVISO_NO_TRANSACCION) or contiene_palabra_extracto(asunto):
         return True
