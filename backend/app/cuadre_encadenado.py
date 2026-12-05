@@ -369,7 +369,10 @@ def _clasificar(filas_mes: list[dict], cuenta: Cuenta, moneda: str) -> None:
             detalle = (f" {causa['texto']}" if causa
                        else f" Sale de {n} {'partida' if n == 1 else 'partidas'}: míralas abajo." if n
                        else " No encuentro una línea que lo explique solo.")
-            f["texto"] = f"{_con_tono(etq)} no cuadra: el banco registró {cx.pesos(dif)} {mas_menos} que tu app.{detalle}"
+            # En una tarjeta el saldo es la deuda en negativo: «más saldo» en el banco significa MENOS deuda que en la app.
+            frase = (f"tu app muestra {cx.pesos(abs(dif))} {'más' if dif > 0 else 'menos'} de deuda que tu banco" if tarjeta
+                     else f"el banco registró {cx.pesos(dif)} {mas_menos} que tu app")
+            f["texto"] = f"{_con_tono(etq)} no cuadra: {frase}.{detalle}"
             culpable_previo = f
             if f["cadena_rota"]:
                 f["texto"] += f" Además, {_hueco(filas_mes, i, f).lower()}"
@@ -397,8 +400,6 @@ def _clasificar(filas_mes: list[dict], cuenta: Cuenta, moneda: str) -> None:
             f["texto"] = f"{_con_tono(etq)} cuadra con tu banco."
             if 0 < abs(dif) + abs(arr) and max(abs(dif), abs(arr)) >= TOL:  # diferencia de redondeo: se dice, sin pedir nada
                 f["texto"] = f"{_con_tono(etq)} cuadra con tu banco (hay {cx.pesos(max(abs(dif), abs(arr)))} de diferencia: es redondeo)."
-        if tarjeta and f["estado"] == "diferencia":
-            f["texto"] = f["texto"].replace("registró", "registró (en la deuda)")
         primera_con_extracto = False
 
 

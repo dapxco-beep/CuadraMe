@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -226,6 +226,11 @@ class MovimientoCreate(BaseModel):
     # Si ya tienes ese gasto registrado por otro canal (atajo, correo, extracto) la app avisa (409)
     # en vez de duplicarlo; con true se guarda de todos modos («es otro gasto igual»).
     confirmar_nuevo: bool = False
+
+
+class PasarPeriodoRequest(BaseModel):
+    movimiento_ids: list[str] = Field(min_length=1, max_length=60)
+    fecha_corte: date
 
 
 class MovimientoUpdate(BaseModel):

@@ -6,6 +6,7 @@ import { diaCorto } from '../lib/fechaMovimiento'
 import { mensajeError } from '../lib/cuadreExtracto'
 import { firmado } from '../lib/cuadreEncadenado'
 import { leerMonto } from '../lib/cuentaNueva'
+import { useDialogos } from '../lib/DialogosContext'
 
 // «De dónde sale la diferencia»: cada partida que manda el servidor (suman EXACTO la diferencia del mes) con lo que se
 // puede hacer desde aquí. Nunca cambia nada sin que la persona confirme.
@@ -48,6 +49,76 @@ function Agregar({ historialId, item, moneda, onHecho }) {
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}
     </>
+  )
+}
+
+// Movimientos tuyos que este extracto no trae porque el banco los cobra en el siguiente: se mueven juntos al día
+// después del corte. El «Deshacer» va en el aviso flotante porque, al cuadrar el mes, este bloque desaparece.
+function PasarAlSiguiente({ items, fechaCorte, tarjeta, moneda, onHecho }) {
+  const { avisar } = useDialogos() || {}
+  const [abierto, setAbierto] = useState(false)
+  const [fuera, setFuera] = useState([]) // los que la persona desmarca
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState('')
+  const elegidos = items.filter((x) => !fuera.includes(x.movimiento_id))
+  const total = elegidos.reduce((s, x) => s + Math.abs(x.efecto), 0)
+
+  async function deshacer(antes) {
+    try {
+      for (const m of antes) await api.editarMovimiento(m.id, { fecha: m.fecha, notas: m.notas })
+      onHecho?.()
+      avisar?.('Listo, volvieron a su fecha.', 'info')
+    } catch (err) {
+      avisar?.(mensajeError(err))
+    }
+  }
+  async function mover() {
+    setOcupado(true)
+    setError('')
+    try {
+      const r = await api.pasarAlPeriodoSiguiente(elegidos.map((x) => x.movimiento_id), fechaCorte)
+      setAbierto(false)
+      avisar?.(`Pasaste ${r.movidos} al ${diaCorto(r.fecha) || r.fecha}.`, 'info', { duracion: 15000, accion: { texto: 'Deshacer', onClick: () => deshacer(r.antes) } })
+      onHecho?.()
+    } catch (err) {
+      setError(mensajeError(err))
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  return (
+    <div className="mt-2 rounded-xl bg-paper-raised border border-line p-3" data-testid="pasar-siguiente">
+      <p className="font-semibold">¿{tarjeta ? 'Te los cobran en la próxima factura' : 'El banco los pasó al mes siguiente'}?</p>
+      <p className="text-ink-soft">Si este extracto no los trae pero sí son tuyos, muévelos a después del corte. No cambia tu saldo.</p>
+      {!abierto ? (
+        <button type="button" onClick={() => setAbierto(true)} className="min-h-11 font-semibold text-accent hover:underline underline-offset-4">
+          {items.length === 1 ? 'Moverlo a después del corte' : 'Elegir cuáles mover'}
+        </button>
+      ) : (
+        <>
+          <ul className="mt-1">
+            {items.map((x) => (
+              <li key={x.movimiento_id}>
+                <label className="flex items-center gap-2 min-h-11">
+                  <input type="checkbox" checked={!fuera.includes(x.movimiento_id)}
+                    onChange={(e) => setFuera((v) => (e.target.checked ? v.filter((i) => i !== x.movimiento_id) : [...v, x.movimiento_id]))} />
+                  <span className="min-w-0 flex-1 break-words">{diaCorto(x.fecha) || x.fecha} · {x.descripcion}</span>
+                  <span className="shrink-0 tabular-nums">{formatCOP(Math.abs(x.efecto), moneda)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1 flex flex-wrap gap-2">
+            <button type="button" disabled={ocupado || !elegidos.length} onClick={mover} className="btn btn-primario btn-sm">
+              {ocupado ? 'Un momento…' : `Sí, mover ${elegidos.length} (${formatCOP(total, moneda)})`}
+            </button>
+            <button type="button" disabled={ocupado} onClick={() => setAbierto(false)} className="btn btn-secundario btn-sm">Cancelar</button>
+          </div>
+        </>
+      )}
+      {error && <p role="alert" className="text-danger">{error}</p>}
+    </div>
   )
 }
 
@@ -101,6 +172,7 @@ export function CorregirSaldo({ historialId, fechaCorte, tarjeta, moneda, onHech
 
 export default function DesgloseDiferencia({ items = [], diferencia, despuesDelCorte, historialId, fechaCorte, tarjeta = false, moneda = 'COP', onHecho }) {
   if (!items.length && !despuesDelCorte) return null
+  const movibles = fechaCorte ? items.filter((x) => x.tipo === 'sobra' && x.movible && x.movimiento_id && x.fecha <= fechaCorte) : []
   return (
     <div className="mt-2 text-xs" data-testid="desglose">
       {items.length > 0 && (
@@ -129,6 +201,7 @@ export default function DesgloseDiferencia({ items = [], diferencia, despuesDelC
               </li>
             ))}
           </ul>
+          {movibles.length > 0 && <PasarAlSiguiente items={movibles} fechaCorte={fechaCorte} tarjeta={tarjeta} moneda={moneda} onHecho={onHecho} />}
           <p className="mt-1 text-ink-soft">Estas partidas suman exactamente la diferencia. «+» es plata que el banco tiene a favor y tú no; «−» al revés.</p>
         </>
       )}

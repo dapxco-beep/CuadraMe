@@ -16,6 +16,7 @@ import InputMonto from './InputMonto'
 import { nombreDe } from '../lib/tituloMovimiento'
 import SaldoInicialAutomatico from './SaldoInicialAutomatico'
 import DeudaTarjeta from './DeudaTarjeta'
+import PistasSaldo from './PistasSaldo'
 
 // Detalle de UNA cuenta: saldo actual sin ambigüedad, cómo va el mes, últimos
 // movimientos y las dos acciones para que el saldo coincida con el banco:
@@ -224,11 +225,15 @@ function FormAjuste({ cuenta, onHecho }) {
             : `Crearemos un «Ajuste de saldo» de ${diferencia > 0 ? '+' : '-'}${fmt(Math.abs(diferencia), cuenta.moneda)}. No cuenta como gasto ni ingreso en tus reportes.`}
         </p>
       )}
+      {diferencia !== null && !Number.isNaN(diferencia) && (
+        <PistasSaldo cuenta={cuenta} saldoReal={nuevoSaldo} diferencia={diferencia} credito={credito} onHecho={onHecho} />
+      )}
       {error && <p role="alert" className="text-xs text-danger mt-2">{error}</p>}
       <button
         onClick={guardar}
         disabled={guardando}
-        className="btn btn-primario w-full mt-3"
+        // Con una diferencia grande el ajuste es el último recurso: no compite con las pistas de arriba.
+        className={`btn ${Math.abs(diferencia || 0) >= 100 ? 'btn-secundario' : 'btn-primario'} w-full mt-3`}
       >
         {guardando ? 'Ajustando...' : 'Confirmar ajuste'}
       </button>

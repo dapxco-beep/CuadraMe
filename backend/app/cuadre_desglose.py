@@ -17,10 +17,11 @@ from __future__ import annotations
 from datetime import date, datetime, time
 
 from app import cuadre_extracto as cx
-from app.contabilidad import delta_saldo
+from app.contabilidad import FUENTE_APORTE_META, delta_saldo
 
 TOL = cx.TOLERANCIA
 MAX_ITEMS = 60
+NO_EDITABLES = (FUENTE_APORTE_META, "transferencia_interna")
 DIAS_MISMA_COMPRA = 3
 # Conceptos que algunos extractos traen solo en el resumen (no como línea): si se registraron como movimiento, cuentan como línea.
 _DEL_RESUMEN = (("rendimientos", "rendimiento", 1, "Rendimientos (resumen del extracto)"),
@@ -128,7 +129,8 @@ def desglosar(review: list[dict], lectura: dict | None, filas: list[dict], es_ap
     for f in libres.values():
         v = delta_saldo(f)
         items.append(_item("sobra", -v, "Está en tu app y tu extracto no lo trae", movimiento_id=f["id"], fecha=_iso(f["fecha"]),
-                           descripcion=(f.get("descripcion") or "")[:60], monto_app=round(v, 2)))
+                           descripcion=(f.get("descripcion") or "")[:60], monto_app=round(v, 2),
+                           movible=v < 0 and f.get("fuente") not in NO_EDITABLES))
 
     if abs(hueco) >= TOL:
         items.append(_item("lectura", hueco,

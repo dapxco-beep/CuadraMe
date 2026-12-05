@@ -264,6 +264,8 @@ ATAQUES = [
     ("DELETE", "/cuentas/{cuenta}", None),
     ("GET", "/cuentas/{cuenta}/detalle", None),
     ("POST", "/cuentas/{cuenta}/ajustar-saldo", {"saldo_real": 1}),
+    ("GET", "/cuentas/{cuenta}/pistas-saldo?saldo_real=1", None),
+    ("POST", "/movimientos/pasar-al-periodo-siguiente", {"movimiento_ids": ["{mov}"], "fecha_corte": "2099-01-01"}),
     # cuadre con el extracto: B no evalúa, ajusta, registra saldo inicial ni lee el cuadre de cuentas/historiales de A
     ("GET", "/conciliacion/cuadre?cuenta_id={cuenta}", None),
     ("GET", "/conciliacion/cuadre/que-falta?cuenta_id={cuenta}&historial_id={historial}", None),

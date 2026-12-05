@@ -294,6 +294,7 @@ export const api = {
   tasasManuales: () => request('/perfil/tasas', { sinCache: true }),
   fijarTasaManual: (moneda, tasa) => request(`/perfil/tasas/${encodeURIComponent(moneda)}`, { method: 'PUT', body: { tasa } }),
   detalleCuenta: (id) => request(`/cuentas/${id}/detalle`),
+  pistasSaldo: (id, saldoReal) => request(`/cuentas/${id}/pistas-saldo?saldo_real=${encodeURIComponent(saldoReal)}`),
   tarjetasVista: () => request('/cuentas/tarjetas/vista', { sinCache: true }),
   cuotasTarjeta: (cuentaId) => request(`/cuotas-tarjeta${cuentaId ? `?cuenta_id=${encodeURIComponent(cuentaId)}` : ''}`),
   crearCuotaTarjeta: (data) => request('/cuotas-tarjeta', { method: 'POST', body: data }),
@@ -404,6 +405,8 @@ export const api = {
   pasarAEfectivo: (id, crearCuenta = false) =>
     request(`/movimientos/${id}/pasar-a-efectivo?crear_cuenta=${crearCuenta ? 'true' : 'false'}`, { method: 'POST' }),
   editarMovimiento: (id, data) => request(`/movimientos/${id}`, { method: 'PUT', body: data }),
+  pasarAlPeriodoSiguiente: (movimientoIds, fechaCorte) =>
+    request('/movimientos/pasar-al-periodo-siguiente', { method: 'POST', body: { movimiento_ids: movimientoIds, fecha_corte: fechaCorte } }),
   crearTransferencia: (data) => request('/movimientos/transferencia', { method: 'POST', body: data }),
   crearMovimiento: (data) => request('/movimientos', { method: 'POST', body: data }),
   // motivo (opcional): 'duplicado' | 'error' | 'no_va' (ver docs/SALUD_DE_DATOS.md). Sin motivo = 'duplicado'.

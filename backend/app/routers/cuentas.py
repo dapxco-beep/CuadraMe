@@ -5,6 +5,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import deuda_tarjeta
+from app import pistas_saldo as pistas
 from app.auth import UsuarioActual, get_current_user
 from app.compartidos import bloquear_cuenta, cuenta_accesible, cuentas_ids_accesibles, puede_editar_cuenta
 from app.contabilidad import CATEGORIA_AJUSTE, FUENTE_AJUSTE, ConvertidorBase, tipos_cuenta_de, tipos_efectivos
@@ -223,7 +224,7 @@ def detalle_cuenta(
         db.query(Movimiento)
         .filter(Movimiento.cuenta_id == cuenta.id)
         .order_by(Movimiento.fecha.desc())
-        .limit(8)
+        .limit(10)
         .all()
     )
     return {
@@ -241,6 +242,20 @@ def detalle_cuenta(
             for m in ultimos
         ],
     }
+
+
+@router.get("/{cuenta_id}/pistas-saldo")
+def pistas_saldo(
+    cuenta_id: str,
+    saldo_real: float,
+    db: Session = Depends(get_db),
+    usuario: UsuarioActual = Depends(get_current_user),
+):
+    """Antes de ajustar: ¿qué movimiento podría explicar la diferencia con el banco? No cambia nada."""
+    cuenta = cuenta_accesible(db, usuario.id, cuenta_id)
+    if not cuenta:
+        raise HTTPException(status_code=404, detail="Cuenta no encontrada")
+    return pistas.buscar(db, usuario.id, cuenta, saldo_real)
 
 
 @router.post("/{cuenta_id}/ajustar-saldo")

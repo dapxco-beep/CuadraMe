@@ -59,11 +59,12 @@ export default function Agregar() {
   const { avisar } = useDialogos() || {}
   const { nombres: todasLasCategorias, nombresDe: nombresDeTipo } = useCategorias()
   const nombresDe = (t) => (nombresDeTipo ? nombresDeTipo(t) : todasLasCategorias)
-  const [cuentaElegidaId, setCuentaId] = useState('')
-  const [cuentaDestinoId, setCuentaDestinoId] = useState('')
   const [monto, setMonto] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [params0] = useSearchParams()
+  // ?cuenta=ID deja la cuenta elegida; al pasar plata (pagar la tarjeta) esa cuenta es la que RECIBE
+  const [cuentaElegidaId, setCuentaId] = useState(() => (params0.get('tipo') === 'transfer' ? '' : params0.get('cuenta') || ''))
+  const [cuentaDestinoId, setCuentaDestinoId] = useState(() => (params0.get('tipo') === 'transfer' ? params0.get('cuenta') || '' : ''))
   const [guiaAbierta, setGuiaAbierta] = useState(() => params0.get('guia') === '1')
   // Acceso rápido de Inicio: /agregar?tipo=income abre directo en Ingreso (o transfer en Pasar plata)
   const [tipo, setTipo] = useState(() => (['income', 'transfer'].includes(params0.get('tipo')) ? params0.get('tipo') : 'expense'))
@@ -97,7 +98,9 @@ export default function Agregar() {
   // Si el usuario aún no eligió cuenta se usa la primera: se deriva al renderizar
   // en vez de copiarla a un estado con un efecto (evita un render extra).
   // (la última cuenta usada, si existe; así quien gasta en efectivo no la elige cada vez)
-  const cuentaId = cuentaElegidaId || cuentaInicial(cuentas, leerUltimaCuenta(auth?.usuario?.id))
+  // Si llega a pagar una cuenta (destino fijado por el enlace), el origen por defecto no puede ser ella misma ni otra tarjeta.
+  const origenDePago = tipo === 'transfer' && params0.get('cuenta') ? cuentas.find((c) => c.id !== params0.get('cuenta') && c.tipo !== 'credito')?.id : ''
+  const cuentaId = cuentaElegidaId || origenDePago || cuentaInicial(cuentas, leerUltimaCuenta(auth?.usuario?.id))
   const cuentaActual = cuentas.find((c) => c.id === cuentaId)
   const esTransferencia = tipo === 'transfer'
   // Gastos e ingresos tienen sus propias categorías (Comida… / Salario…); «ambos» sale en las dos.

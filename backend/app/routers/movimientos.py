@@ -54,6 +54,7 @@ from app.wallet import (
 from app.models import Categoria, Cuenta, Meta, Movimiento, ReglaCategoria, ReglaNotificacion, ReglaTitulo
 from app.rachas import registrar_actividad_hoy
 from app.schemas import (
+    PasarPeriodoRequest,
     ClasificarRequest,
     ClasificarResponse,
     ConfirmarCategoriasRequest,
@@ -713,6 +714,42 @@ def editar_movimiento(
         # Si vino de un atajo, la persona acaba de enseñar de qué cuenta es esa pantalla: se aprende para la próxima.
         rn.aprender_de_movimiento(db, usuario.id, mov.id, cuenta_nueva.nombre)
     return mov
+
+
+@router.post("/pasar-al-periodo-siguiente")
+def pasar_al_periodo_siguiente(
+    data: PasarPeriodoRequest,
+    db: Session = Depends(get_db),
+    usuario: UsuarioActual = Depends(get_current_user),
+):
+    """Compras que el extracto de este corte no trae porque el banco las cobra en el siguiente: pasan al día
+    después del corte (conservando la hora) y la nota guarda la fecha real. Devuelve lo anterior para deshacer."""
+    nueva_dia = data.fecha_corte + timedelta(days=1)
+    ids = cuentas_ids_accesibles(db, usuario.id)
+    movs = (db.query(Movimiento)
+            .filter(Movimiento.id.in_(data.movimiento_ids), Movimiento.cuenta_id.in_(ids)).all())
+    if len(movs) != len(set(data.movimiento_ids)):
+        raise HTTPException(status_code=404, detail="Movimiento no encontrado")
+    # Primero se revisan todos: si uno no se puede, no se toca ninguno.
+    for m in movs:
+        if m.fuente in (FUENTE_TRANSFERENCIA, FUENTE_APORTE_META):
+            raise HTTPException(status_code=400, detail="Los traslados y aportes a metas no se cambian de fecha")
+        if m.fecha.date() > data.fecha_corte:
+            raise HTTPException(status_code=400, detail="Ese movimiento ya está después del corte")
+        cuenta = cuenta_accesible(db, usuario.id, m.cuenta_id)
+        if not cuenta or not puede_editar_cuenta(db, usuario.id, cuenta):
+            raise HTTPException(status_code=403, detail="No tienes permiso para editar esta cuenta")
+    antes = []
+    for mid, fecha, notas in [(m.id, m.fecha, m.notas) for m in movs]:
+        nota = f"Hecho el {fecha:%d/%m/%Y}; no salió en el extracto con corte {data.fecha_corte:%d/%m/%Y}."
+        editar_movimiento(
+            mid,
+            MovimientoUpdate(fecha=datetime.combine(nueva_dia, fecha.time()),
+                             notas=(f"{notas} · {nota}" if notas else nota)[:1000]),
+            db=db, usuario=usuario,
+        )
+        antes.append({"id": mid, "fecha": fecha.isoformat(), "notas": notas or ""})
+    return {"ok": True, "movidos": len(antes), "fecha": nueva_dia.isoformat(), "antes": antes}
 
 
 @router.post("/recategorizar-masivo", response_model=RecategorizarMasivoResponse)
