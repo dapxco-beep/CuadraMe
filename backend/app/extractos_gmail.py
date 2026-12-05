@@ -217,8 +217,18 @@ _RE_RECORDATORIO_ASUNTO = re.compile(
 _RE_RECORDATORIO_TEXTO = re.compile(r"hoy es tu fecha limite de pago|manana es tu fecha limite de pago|recordarte que .{0,60}fecha limite")
 
 
+# Plata que YA se movió: si el mensaje lo dice, no es un recordatorio aunque mencione vencimientos. El «si ya pagaste,
+# ignora este mensaje» de los recordatorios se quita antes de mirar, para que no cuente como pago hecho.
+_RE_SI_YA_PAGO = re.compile(r"si (?:ya )?(?:pagaste|realizaste|hiciste)[^.]*")
+_RE_PLATA_MOVIDA = re.compile(r"\b(?:compraste|pagaste|enviaste|recibiste|retiraste|transferiste)\b|compra aprobada"
+                              r"|pago (?:fue )?(?:exitoso|aprobado|realizado)|recibimos tu pago")
+
+
 def es_recordatorio_de_pago(asunto: str, snippet: str = "") -> bool:
-    return bool(_RE_RECORDATORIO_ASUNTO.search(_sin_acentos(asunto)) or _RE_RECORDATORIO_TEXTO.search(_sin_acentos(snippet)))
+    a, s = _sin_acentos(asunto), _sin_acentos(snippet)
+    if _RE_PLATA_MOVIDA.search(_RE_SI_YA_PAGO.sub("", f"{a}. {s}")):
+        return False
+    return bool(_RE_RECORDATORIO_ASUNTO.search(a) or _RE_RECORDATORIO_TEXTO.search(s))
 
 
 def es_aviso_no_transaccion(asunto: str, snippet: str = "") -> bool:

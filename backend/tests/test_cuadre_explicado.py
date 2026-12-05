@@ -120,3 +120,31 @@ def test_las_confirmaciones_y_compras_siguen_siendo_transacciones():
                           ("Compra aprobada", "Pagaste $20.000 en la tienda"),
                           ("Transferencia enviada", "Enviaste $10.000")):
         assert not es_recordatorio_de_pago(asunto, texto), asunto
+
+
+def test_recordatorios_por_notificacion_del_celular_no_crean_movimientos():
+    from app import notificaciones as n
+
+    for texto in ("No dejes que se acabe el día sin pagar tu tarjeta. Debes $120.000",
+                  "Tu factura vence mañana por $80.000. Si ya pagaste, ignora este mensaje.",
+                  "Hoy es tu fecha límite de pago: $120.000"):
+        assert n.interpretar("com.nu.production", "Nu", texto) is None, texto
+
+
+def test_una_compra_real_que_menciona_vencimiento_sigue_registrandose():
+    from app import notificaciones as n
+
+    r = n.interpretar("com.nu.production", "Nu", "Compraste $20.000 en Tienda Ara")
+    assert r is not None and r.monto == 20000
+    assert not es_recordatorio_de_pago("Compra aprobada", "Compraste $20.000. Tu factura vence el 4")
+    assert es_recordatorio_de_pago("Tu pago vence hoy", "Si ya pagaste, ignora este mensaje.")
+
+
+def test_una_linea_leida_de_mas_ya_borrada_desaparece_del_desglose():
+    movs = [_mov("p", 5, 300000, "income"), _mov("g", 6, 40000), _mov("s", 23, 33000, "income")]
+    review = [_linea(300000, "income", match="p"), _linea(300000, "expense", estado="importado", desc="Gracias por tu"),
+              _linea(40000, dia=6, match="g")]
+    banco = 300000 - 40000 - 45
+    items = _desglose(review, movs, banco)
+    assert sorted(x["tipo"] for x in items) == ["lectura", "sobra"]  # ni «falta» ni «de_mas» por el gasto ya borrado
+    assert round(sum(x["efecto"] for x in items), 2) == round(banco - _app(movs), 2)

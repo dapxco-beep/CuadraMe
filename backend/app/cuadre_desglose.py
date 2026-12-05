@@ -90,8 +90,25 @@ def desglosar(review: list[dict], lectura: dict | None, filas: list[dict], es_ap
                 usados.add(mid)
                 break
 
+    # ¿Hay una línea que, sin ella, el propio extracto sí suma? Entonces se leyó de más (p. ej. un «Gracias por tu pago»
+    # tomado como compra). Si aún tiene movimiento se señala; si ya se borró, simplemente no cuenta.
+    hueco = banco_cambio - sum(l["valor"] for l in lineas)
+    margen = max(TOL, 100.0)  # redondeos del banco
+    leida_de_mas = None
+    if abs(hueco) >= TOL:
+        candidatas = [(abs(hueco + l["valor"]), n) for n, l in enumerate(lineas)
+                      if abs(l["valor"]) > margen and abs(hueco + l["valor"]) <= margen]
+        if candidatas:
+            leida_de_mas = min(candidatas, key=lambda c: (c[0], c[1] in parejas))[1]  # entre iguales, la que ya no tiene movimiento
+            hueco += lineas[leida_de_mas]["valor"]
+
     for n, linea in enumerate(lineas):
         comun = {"fecha": _iso(linea["fecha"]), "descripcion": linea["descripcion"], "monto_banco": round(linea["valor"], 2)}
+        if n == leida_de_mas:
+            if n in parejas:
+                items.append(_item("de_mas", -delta_saldo(parejas[n]), "Parece leída de más: sin esta línea tu extracto sí suma",
+                                   movimiento_id=parejas[n]["id"], **comun))
+            continue  # sin movimiento: ya se borró, no hay nada que explicar
         if n in parejas:
             f = parejas[n]
             mio = delta_saldo(f)
@@ -113,21 +130,6 @@ def desglosar(review: list[dict], lectura: dict | None, filas: list[dict], es_ap
         items.append(_item("sobra", -v, "Está en tu app y tu extracto no lo trae", movimiento_id=f["id"], fecha=_iso(f["fecha"]),
                            descripcion=(f.get("descripcion") or "")[:60], monto_app=round(v, 2)))
 
-    hueco = banco_cambio - sum(l["valor"] for l in lineas)
-    # ¿Hay una línea que, sin ella, el propio extracto sí suma? Entonces se leyó de más (p. ej. un «Gracias por tu pago»
-    # tomado como compra). Se señala esa línea y su movimiento, y en «lectura» queda solo lo que sobre.
-    if abs(hueco) >= TOL:
-        margen = max(TOL, 100.0)  # redondeos del banco
-        sobran = [(abs(hueco + l["valor"]), n) for n, l in enumerate(lineas)
-                  if abs(l["valor"]) > margen and abs(hueco + l["valor"]) <= margen]
-        if sobran:
-            n = min(sobran)[1]
-            linea = lineas[n]
-            f = parejas.get(n) or fuera.get(n)
-            items.append(_item("de_mas", -linea["valor"], "Parece leída de más: sin esta línea tu extracto sí suma",
-                               movimiento_id=f["id"] if f and n in parejas else None, fecha=_iso(linea["fecha"]),
-                               descripcion=linea["descripcion"], monto_banco=round(linea["valor"], 2)))
-            hueco += linea["valor"]
     if abs(hueco) >= TOL:
         items.append(_item("lectura", hueco,
                            "El resumen del banco no suma lo mismo que las líneas que pude leer: hay algo que no aparece como línea",

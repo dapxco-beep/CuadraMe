@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 
 from app import gmail_extract as ge
+from app.extractos_gmail import es_recordatorio_de_pago
 from app.wallet import parse_monto_co
 
 # Apps cuyas notificaciones se leen. El teléfono pide esta lista al servidor (GET /movimientos/notificaciones-apps):
@@ -299,7 +300,9 @@ def _tarjeta(texto: str) -> str | None:
 
 def es_ruido(titulo: str, texto: str) -> bool:
     """Códigos, promociones y avisos de seguridad: nunca son un movimiento ni merecen contarse como «no entendido»."""
-    return bool(_RUIDO.search(f"{titulo or ''}. {texto or ''}"))
+    todo = f"{titulo or ''}. {texto or ''}"
+    # Un recordatorio de pago («vence mañana», «no dejes que acabe el día sin pagar») trae un monto pero no movió plata.
+    return bool(_RUIDO.search(todo)) or es_recordatorio_de_pago(todo, texto or "")
 
 
 def nombre_app(paquete: str) -> str:
@@ -334,7 +337,8 @@ def interpretar(paquete: str, titulo: str, texto: str) -> Notificacion | None:
     """Devuelve el movimiento que insinúa la notificación, o None si no parece uno."""
     titulo, texto = (titulo or "").strip(), (texto or "").strip()
     cuerpo = f"{titulo}. {texto}".strip(". ")
-    if len(cuerpo) < 8 or _RUIDO.search(cuerpo):
+    # es_ruido incluye los recordatorios de pago («vence mañana»): traen un monto pero no se movió plata
+    if len(cuerpo) < 8 or es_ruido(titulo, texto):
         return None
     app, clase = APPS.get(paquete or "") or ALIAS_IOS.get((paquete or "").strip().lower(), (None, "banco"))
     monto = _monto_etiquetado(cuerpo) or ge.extraer_monto(cuerpo) or _monto_sin_signo(cuerpo)
